@@ -179,18 +179,20 @@
 
   /* ─────────────────────── 5. Cartografía ─────────────────────── */
   /* Secuenciales, 5 clases, un solo tono, de claro (valor bajo) a oscuro (valor alto).
-     Cada magnitud tiene su tono para que no se confundan dos capas distintas.
+     Cada magnitud tiene su tono para que no se confundan dos capas distintas: N60 en ocre, capacidad admisible
+     en violeta, humedad en verde agua, incertidumbre en gris pizarra y elevación en verde. Ninguna superficie
+     va en azul: en un mapa, una mancha azul se lee como agua.
      Luminosidad OKLCH 0,765 → 0,420: el extremo claro se distingue sobre blanco (≥ 2:1)
      y el oscuro sobre el mapa oscuro (≥ 2:1), así la misma rampa sirve en la web y en el geoportal. */
   --ga-mapa-n60-1: #DCA952;  --ga-mapa-n60-2: #CF8523;  --ga-mapa-n60-3: #BB6400;  --ga-mapa-n60-4: #A04700;  --ga-mapa-n60-5: #803011;
-  --ga-mapa-qadm-1: #90B8D5; --ga-mapa-qadm-2: #689ECC; --ga-mapa-qadm-3: #4781C0; --ga-mapa-qadm-4: #3165AB; --ga-mapa-qadm-5: #284A8B;
+  --ga-mapa-qadm-1: #B9ACCA; --ga-mapa-qadm-2: #A68CBC; --ga-mapa-qadm-3: #936CA9; --ga-mapa-qadm-4: #7F4E90; --ga-mapa-qadm-5: #673671;
   --ga-mapa-humedad-1: #81C3AB; --ga-mapa-humedad-2: #4AAB9A; --ga-mapa-humedad-3: #10918A; --ga-mapa-humedad-4: #007477; --ga-mapa-humedad-5: #005862;
-  --ga-mapa-error-1: #BAADC3; --ga-mapa-error-2: #A68DB2; --ga-mapa-error-3: #926EA0; --ga-mapa-error-4: #7D518A; --ga-mapa-error-5: #65396F;
+  --ga-mapa-error-1: #ADB5BB; --ga-mapa-error-2: #8E9AA4; --ga-mapa-error-3: #70808F; --ga-mapa-error-4: #52677A; --ga-mapa-error-5: #374F64;
   --ga-mapa-relieve-1: #A6BC8C; --ga-mapa-relieve-2: #80A56C; --ga-mapa-relieve-3: #5A8D55; --ga-mapa-relieve-4: #3B7349; --ga-mapa-relieve-5: #23593D;
 
-  /* Divergente, 7 clases: azul (por debajo) · gris neutro (en el umbral) · naranja (por encima).
+  /* Divergente, 7 clases: violeta (por debajo) · gris neutro (en el umbral) · naranja (por encima).
      Solo cuando exista un umbral acordado o una diferencia (predicho − medido). */
-  --ga-mapa-div-1: #1E4B8D; --ga-mapa-div-2: #4F80B7; --ga-mapa-div-3: #91B6D5;
+  --ga-mapa-div-1: #65347C; --ga-mapa-div-2: #906BAC; --ga-mapa-div-3: #BBA7D2;
   --ga-mapa-div-4: #E3E5E8;
   --ga-mapa-div-5: #D9A579; --ga-mapa-div-6: #BD6021; --ga-mapa-div-7: #862803;
 
