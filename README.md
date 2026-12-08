@@ -54,6 +54,27 @@ Target: wt94ea.github.io
 
 Luego colocar el dominio en Settings → Pages → Custom domain.
 
+## Visor 3D: actualizar los datos desde la base maestra
+
+Los datos del visor 3D (`3d/data/sondeos.js`, `3d/data/intervalos.js` y `3d/data/meta.js`) se generan con `tools/exportar_maestra.py`.
+
+1. En Google Sheets, abre la base maestra y descárgala: Archivo → Descargar → Microsoft Excel (.xlsx). Guárdala fuera de esta carpeta: es privada.
+2. Abre una terminal en la carpeta del repositorio y ejecuta:
+
+   ```text
+   python tools/exportar_maestra.py "C:\ruta\BASE_MAESTRA_SPT_AAAAMMDD.xlsx" --comparar
+   ```
+
+   Muestra cuántos sondeos se publicarían y qué cambia frente a lo publicado. No escribe nada.
+3. Si el resumen es correcto, repite el comando sin `--comparar`. Resultado esperado: `Escritos: 3d/data/meta.js, 3d/data/sondeos.js, 3d/data/intervalos.js`.
+4. Sube los tres archivos al repositorio; GitHub Pages publica el cambio.
+
+Requisitos: Python 3.8 o superior y `pip install openpyxl`.
+
+Privacidad: cada sondeo se publica con un código anónimo estable (`SPT-` más 6 caracteres). El programa se detiene si detecta un nombre de cliente, de proyecto o un identificador interno en la salida, y `.gitignore` excluye los `.xlsx`.
+
+Opcional: `--ebk CARPETA` escribe además los puntos del perímetro urbano de Loja para EBK3D en ArcGIS Pro. Ese archivo es privado y no va al repositorio.
+
 ## Nota
 
 El archivo `CNAME_para_activar_dominio.txt` contiene el dominio sugerido. No lo subas como `CNAME` hasta tener configurado el DNS.

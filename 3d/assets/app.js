@@ -26,7 +26,8 @@ const sondById = new Map(SONDEOS.map(s => [s.id_spt, s]));
 const pub = s => s.codigo_publico || ('SPT-' + s.id_spt);  // código anonimizado para la interfaz
 const sentence = x => { x = String(x||'').trim().toLowerCase(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : '—'; };
 function suelo(s, ints){ const top = ints.find(i => i.descripcion) || null; return top ? sentence(top.descripcion) : '—'; }  // descripción del estrato más superficial
-const qOrig = s => s.qadm_origen==='LEGADO_REVISADO' ? ' · legado' : (s.qadm_origen==='CONJUNTO_INFORME' ? ' · cálculo conjunto' : '');
+const qOrig = s => s.qadm_origen==='LEGADO_REVISADO' ? ' · legado' : (s.qadm_origen==='CONJUNTO_INFORME' ? ' · cálculo conjunto' : (s.qadm_origen==='ADOPTADA_INFORME' ? ' · valor adoptado' : ''));
+const humTxt = i => i && i.humedad_ref_pct!=null ? fmt(i.humedad_ref_pct,1)+' %'+(i.humedad_estimada ? ' (estimada)' : '') : '—';  // humedad del intervalo; marca las estimadas
 function sucsAashto(s, ints){ const sucs = [...new Set(ints.map(i=>i.sucs).filter(Boolean))].slice(0,3).join(', ') || '—'; return sucs + ' / ' + (s.aashto_ref || '—'); }
 // Parroquia de cada sondeo (punto en polígono, ray casting sobre el GeoJSON WGS84)
 function pip(pt, ring){ let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++){ const [xi, yi] = ring[i], [xj, yj] = ring[j]; if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c; } return c; }
@@ -186,7 +187,7 @@ function tip(info, head){
   if (!head){ const n = n60Val(o), org = n60Origin(o); extra = r('Intervalo', `${fmt(o.prof_desde_m,2)}–${fmt(o.prof_hasta_m,2)} m · ${o.sucs||'—'}`) + r('N60 intervalo', `${n!=null?fmt(n,0):'—'}${org?' ('+org.toLowerCase().slice(0,3)+'.)':''}`); }
   t.innerHTML = `<div class="tt-head"><b>${pub(s)}</b><span>${s.parroquia||s.canton||''} · ${s.anio||''}</span></div><table>` + extra +
     r('Elevación', fmt(s.elevacion_msnm,0)+' msnm') + r('Profundidad', fmt(s.profundidad_total_m,2)+' m') + r('N60 a 2 m', n2) +
-    r('q adm', s.qadm_kg_cm2!=null ? fmt(s.qadm_kg_cm2,2)+' kg/cm²' : '—') + r('Humedad', top&&top.humedad_ref_pct!=null ? fmt(top.humedad_ref_pct,1)+' %' : '—') +
+    r('q adm', s.qadm_kg_cm2!=null ? fmt(s.qadm_kg_cm2,2)+' kg/cm²' : '—') + r('Humedad', humTxt(top)) +
     r('SUCS / AASHTO', sucsAashto(s, ints)) + r('Nivel freático', s.nivel_freatico||'—') + r('Tipo de suelo', suelo(s, ints)) + `</table><div class="tt-foot">Clic: registro completo</div>`;
 }
 
@@ -219,7 +220,7 @@ function popup(s, ints){
   const n2 = s.n60_2m_rep!=null ? fmt(s.n60_2m_rep,0)+' (reportado)' : (s.n60_2m_est!=null ? fmt(s.n60_2m_est,0)+' (estimado)' : '—');
   const top = ints[0]; const sucs = [...new Set(ints.map(i=>i.sucs).filter(Boolean))].slice(0,3).join(', ') || '—';
   const rows = [['Parroquia', s.parroquia||'—'],['Cantón · año', `${s.canton||'—'} · ${s.anio||'—'}`],['Elevación', fmt(s.elevacion_msnm,0)+' msnm'],['Profundidad sondeo', fmt(s.profundidad_total_m,2)+' m'],
-    ['N60 a 2 m', n2],['Capacidad portante', s.qadm_kg_cm2!=null ? fmt(s.qadm_kg_cm2,2)+' kg/cm²'+(s.df_m!=null?' (Df '+fmt(s.df_m,1)+' m)':'')+qOrig(s) : '—'],['Humedad natural', top&&top.humedad_ref_pct!=null ? fmt(top.humedad_ref_pct,1)+' %' : '—'],
+    ['N60 a 2 m', n2],['Capacidad portante', s.qadm_kg_cm2!=null ? fmt(s.qadm_kg_cm2,2)+' kg/cm²'+(s.df_m!=null?' (Df '+fmt(s.df_m,1)+' m)':'')+qOrig(s) : '—'],['Humedad natural', humTxt(top)],
     ['SUCS / AASHTO', sucsAashto(s, ints)],['Nivel freático', s.nivel_freatico||'No reportado'],['Tipo de suelo', suelo(s, ints)],['Estado', s.estado_revision || (/NO_PUBLICAR|NO_APTO|CRS_VERTICAL|REFERENCIA_VERTICAL/.test(s.estado_qa||'') ? 'Revisión parcial · cota pendiente' : (/REVISADO_CON_QA/.test(s.estado_qa||'') && !/PENDIENTE/.test(s.estado_qa||'') ? 'Revisado' : 'Revisión parcial'))],['CRS', '32717']];
   const html = `<div class="pop"><div class="pop-head"><span class="tag">${pub(s)}</span><span class="tag g">Anonimizado</span></div><h4>Registro geotécnico</h4>
     <table>${rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><span class="link hint">Perfil completo en el panel izquierdo ↙</span></div>`;
