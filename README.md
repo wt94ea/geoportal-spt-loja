@@ -71,6 +71,8 @@ Los datos del visor 3D (`3d/data/sondeos.js`, `3d/data/intervalos.js` y `3d/data
 
 Requisitos: Python 3.8 o superior y `pip install openpyxl`.
 
+La q adm de cada sondeo se toma de la pestaña `02_SONDEOS` de la maestra (columnas `qadm_adoptada_kg_cm2`, `df_adoptada_m` y `qadm_origen`): es el valor adoptado o seleccionado por el informe cuando lo declara. Para cambiar lo que se publica de un sondeo, edita esas celdas y vuelve a exportar.
+
 Privacidad: cada sondeo se publica con un código anónimo estable (`SPT-` más 6 caracteres). El programa se detiene si detecta un nombre de cliente, de proyecto o un identificador interno en la salida, y `.gitignore` excluye los `.xlsx`.
 
 Opcional: `--ebk CARPETA` escribe además los puntos del perímetro urbano de Loja para EBK3D en ArcGIS Pro. Ese archivo es privado y no va al repositorio.
