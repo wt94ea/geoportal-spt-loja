@@ -1,2 +1,2 @@
-// Generado por tools/exportar_maestra.py — 2026-12-08 07:27
-const META = {"fecha_export": "2026-12-08 07:27", "fuente": "BASE_MAESTRA_SPT_20261208.xlsx", "crs_origen": "EPSG:32717 (declarado por practica de campo)", "n_sondeos": 329, "n_sondeos_mapa": 313, "n_sondeos_publicos": 313, "n_intervalos_3d": 583, "n60_estimado_metodo": "N_campo x CE(1,0) x CB(1,0) x CR(0,75|0,85|0,95|1,0 por profundidad) x CS(1,0); ver 21_N60_ESTIMADO!N1:N6"};
+// Generado por tools/exportar_maestra.py — 2026-12-08 09:07
+const META = {"fecha_export": "2026-12-08 09:07", "fuente": "BASE_MAESTRA_SPT_20261208.xlsx", "crs_origen": "EPSG:32717 (declarado por practica de campo)", "n_sondeos": 329, "n_sondeos_mapa": 313, "n_sondeos_publicos": 313, "n_intervalos_3d": 583, "n60_estimado_metodo": "N_campo x CE(1,0) x CB(1,0) x CR(0,75|0,85|0,95|1,0 por profundidad) x CS(1,0); ver 21_N60_ESTIMADO!N1:N6"};

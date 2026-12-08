@@ -33,11 +33,18 @@ REGLAS DE CÁLCULO (las mismas de la exportación del 25/10/2026, más lo marcad
                          NUEVO: añade "· ubicación estimada" cuando crs_epsg dice ESTIMADO.
     n60_2m_rep/est ..... mediana de los N60 (reportados / estimados) con inicio de ensayo entre 1,5 y 2,5 m.
     hum_med ............ mediana de la humedad de referencia de sus intervalos 3D.
-    qadm_kg_cm2, df_m .. por orden de prioridad:
-                         1. NUEVO  ADOPTADA_INFORME   fila de 07 con alcance "ADOPTADA_…" o "VIGENTE; …".
-                         2. CALCULO_07                mediana de las filas de 07 del sondeo.
-                         3. LEGADO_REVISADO           valor revisado de 15_VINCULO_LEGADO.
-                         4. CONJUNTO_INFORME          mediana de las filas de 07 del mismo informe.
+    qadm_kg_cm2, df_m .. se leen de 02_SONDEOS, columnas qadm_adoptada_kg_cm2, df_adoptada_m y qadm_origen
+                         (desde el 08/12/2026). Es el valor adoptado o seleccionado por el informe cuando lo
+                         declara; qadm_origen dice de dónde sale:
+                           ADOPTADA_INFORME        valor adoptado o seleccionado en el informe
+                           SELECCION_DISCORDANTE   el informe trae dos selecciones; se toma la menor
+                           VALOR_UNICO_INFORME     el informe da un solo valor para el sondeo
+                           MEDIANA_ALTERNATIVAS    el informe tabula alternativas sin adoptar ninguna
+                           LEGADO_REVISADO         registro histórico revisado (15_VINCULO_LEGADO)
+                           CONJUNTO_INFORME        cálculo conjunto del informe
+                         Para cambiar lo que se publica de un sondeo basta editar esas celdas en la maestra.
+                         Si el .xlsx es anterior y no trae esas columnas, se usa la regla antigua:
+                         fila ADOPTADA_ de 07, mediana de 07, legado o cálculo conjunto.
     Intervalos ......... filas de 09_GEO3D_EXPORT con estado "APTO…". La descripción se publica sin las notas
                          internas de revisión (se corta en ';', '(', ' - SUCS', '. ', ', perfil…').
                          NUEVO: humedad_estimada = true si el estado dice HUMEDAD_CON_ESTIMACION.
@@ -224,7 +231,13 @@ ADOPTADA = re.compile(r'^(VIGENTE; .*?)?ADOPTADA_')
 
 
 def capacidad(s, cap_sondeo, cap_informe, legado):
-    """(qadm_kg_cm2, df_m, origen) según la prioridad descrita en la cabecera."""
+    """(qadm_kg_cm2, df_m, origen). Lee las columnas de 02_SONDEOS; sin ellas aplica la regla antigua."""
+    if 'qadm_origen' in s:
+        origen = s.get('qadm_origen')
+        q = num(s.get('qadm_adoptada_kg_cm2'))
+        if q is None or origen in (None, 'SIN_DATO'):
+            return None, None, None
+        return q, num(s.get('df_adoptada_m')), str(origen)
     filas = [r for r in cap_sondeo.get(s['id_spt'], []) if num(r.get('qadm_kg_cm2')) is not None]
     adopt = [r for r in filas if ADOPTADA.match(str(r.get('alcance_calculo') or ''))]
     if adopt:

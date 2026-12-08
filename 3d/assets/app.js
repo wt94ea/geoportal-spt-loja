@@ -26,7 +26,11 @@ const sondById = new Map(SONDEOS.map(s => [s.id_spt, s]));
 const pub = s => s.codigo_publico || ('SPT-' + s.id_spt);  // código anonimizado para la interfaz
 const sentence = x => { x = String(x||'').trim().toLowerCase(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : '—'; };
 function suelo(s, ints){ const top = ints.find(i => i.descripcion) || null; return top ? sentence(top.descripcion) : '—'; }  // descripción del estrato más superficial
-const qOrig = s => s.qadm_origen==='LEGADO_REVISADO' ? ' · legado' : (s.qadm_origen==='CONJUNTO_INFORME' ? ' · cálculo conjunto' : (s.qadm_origen==='ADOPTADA_INFORME' ? ' · valor adoptado' : ''));
+const Q_ORIGEN = {  // de dónde sale la q adm publicada (columna qadm_origen de la base maestra)
+  ADOPTADA_INFORME: ' · valor adoptado', SELECCION_DISCORDANTE: ' · menor de dos selecciones del informe',
+  MEDIANA_ALTERNATIVAS: ' · mediana de alternativas, sin valor adoptado', LEGADO_REVISADO: ' · legado', CONJUNTO_INFORME: ' · cálculo conjunto'
+};
+const qOrig = s => Q_ORIGEN[s.qadm_origen] || '';
 const humTxt = i => i && i.humedad_ref_pct!=null ? fmt(i.humedad_ref_pct,1)+' %'+(i.humedad_estimada ? ' (estimada)' : '') : '—';  // humedad del intervalo; marca las estimadas
 function sucsAashto(s, ints){ const sucs = [...new Set(ints.map(i=>i.sucs).filter(Boolean))].slice(0,3).join(', ') || '—'; return sucs + ' / ' + (s.aashto_ref || '—'); }
 // Parroquia de cada sondeo (punto en polígono, ray casting sobre el GeoJSON WGS84)
