@@ -248,6 +248,9 @@ def escribir_leeme(infos, cfg, sello):
          'Generado por `tools/capas_web.py` el %s. **No edites estos archivos a mano**: cambia `tools/capas_web.json` y vuelve a generar.' % sello, '',
          'Todas las capas están en EPSG:4326 (WGS 84), con %d decimales, y solo llevan los campos listados.' % cfg['decimales'],
          'Los originales (SHP y GPKG) viven fuera del repositorio y no se modifican.', '',
+         'Para volver a generarlas, desde la carpeta del repositorio:', '',
+         '```text', 'python tools/capas_web.py --originales "C:\\ruta\\originales"', '```', '',
+         'Con `--comprobar` solo muestra el resultado, sin escribir.', '',
          '| Capa | Archivo | Origen | Fecha del origen | SRC de origen | Geometría | Entidades | Vértices (antes → después) | Tolerancia | Tamaño |',
          '|---|---|---|---|---|---|---|---|---|---|']
     for i in infos:
