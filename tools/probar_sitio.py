@@ -92,7 +92,7 @@ JS_AUDITORIA = r"""
   const altoVentana = innerHeight;
   document.querySelectorAll('img').forEach((i) => {
     const r = i.getBoundingClientRect();
-    out.imagenes.push({ src: (i.currentSrc || i.src).split('/').pop().split('?')[0].slice(0, 60), alt: i.getAttribute('alt'), cargada: i.complete && i.naturalWidth > 0,
+    out.imagenes.push({ src: (i.currentSrc || i.src).split('/').pop().split('?')[0].slice(0, 60), externa: (() => { try { return new URL(i.currentSrc || i.src, location.href).origin !== location.origin; } catch (e) { return false; } })(), alt: i.getAttribute('alt'), cargada: i.complete && i.naturalWidth > 0,
       lazy: i.loading === 'lazy', primeraPantalla: r.top + scrollY < altoVentana, visible: vis(i), ancho: Math.round(r.width), natural: i.naturalWidth });
   });
 
@@ -193,11 +193,14 @@ async def probar(pagina, url, w, movil, a, fallos, avisos):
     # imágenes
     imgs = [i for i in r['imagenes'] if i['visible'] or i['lazy']]
     sin_alt = [i['src'] for i in r['imagenes'] if i['alt'] is None]
-    rotas = [i['src'] for i in r['imagenes'] if not i['cargada'] and not i['lazy']]
+    rotas = [i['src'] for i in r['imagenes'] if not i['cargada'] and not i['lazy'] and not i.get('externa')]
+    rotas_ext = [i['src'] for i in r['imagenes'] if not i['cargada'] and not i['lazy'] and i.get('externa')]
     no_webp = sorted({i['src'] for i in r['imagenes'] if not i['src'].lower().endswith(('.webp', '.svg', '.avif')) and i['natural'] > 96})
     no_lazy = sorted({i['src'] for i in r['imagenes'] if not i['primeraPantalla'] and not i['lazy']})
     (falla if sin_alt else bien)('Imágenes sin atributo alt: %d de %d%s' % (len(sin_alt), len(r['imagenes']), ''.join('\n      ' + s for s in sin_alt[:6])))
     (falla if rotas else bien)('Imágenes que no cargan: %d%s' % (len(rotas), ''.join('\n      ' + s for s in rotas[:6])))
+    if rotas_ext:
+        aviso('Imágenes de otro dominio sin respuesta en este entorno (teselas del mapa base, por ejemplo): %d' % len(rotas_ext))
     (aviso if no_webp else bien)('Imágenes que no son WebP: %d%s' % (len(no_webp), ''.join('\n      ' + s for s in no_webp[:8])))
     (aviso if no_lazy else bien)('Imágenes fuera de la primera pantalla sin lazy loading: %d%s' % (len(no_lazy), ''.join('\n      ' + s for s in no_lazy[:8])))
 
