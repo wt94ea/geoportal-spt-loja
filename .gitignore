@@ -1,0 +1,7 @@
+# La base maestra es privada: los Excel nunca se suben al repositorio
+*.xlsx
+*.xls
+
+# Python
+__pycache__/
+*.pyc
