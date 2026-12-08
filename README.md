@@ -77,6 +77,22 @@ Privacidad: cada sondeo se publica con un código anónimo estable (`SPT-` más 
 
 Opcional: `--ebk CARPETA` escribe además los puntos del perímetro urbano de Loja para EBK3D en ArcGIS Pro. Ese archivo es privado y no va al repositorio.
 
+## Sistema visual compartido
+
+`assets/tokens.css` define el color, la tipografía, las medidas y las paletas de mapa del geoportal y de la web. Es una copia idéntica, byte a byte, de `tokens.css` en el repositorio `geoarquitec-web`.
+
+- Guía visual con todos los valores, componentes y paletas: `https://geoarquitec.com/sistema-visual/` (cuando esté publicada).
+- Si cambias el archivo en un repositorio, cópialo al otro y sube el número de versión de la primera línea.
+- Después de tocar un color, comprueba contraste y daltonismo. No necesita instalar nada:
+
+  ```text
+  python tools/validar_paletas.py
+  ```
+
+  Resultado esperado: una tabla por bloque y, al final, `RESULTADO: todo pasa.`
+
+Las tipografías (Archivo y Source Serif 4, licencia SIL OFL 1.1) están en `assets/fuentes/` y se sirven desde el propio sitio.
+
 ## Nota
 
 El archivo `CNAME_para_activar_dominio.txt` contiene el dominio sugerido. No lo subas como `CNAME` hasta tener configurado el DNS.
