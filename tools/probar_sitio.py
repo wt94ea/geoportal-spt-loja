@@ -134,7 +134,8 @@ JS_FOCO = r"""
   const s = getComputedStyle(e), r = e.getBoundingClientRect();
   const nombre = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.value || e.getAttribute('alt') || '').trim().replace(/\s+/g, ' ').slice(0, 44);
   const anillo = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1.5) || (s.boxShadow && s.boxShadow !== 'none' && /\d+px \d+px \d+px [1-9]/.test(s.boxShadow));
-  return { el: e.tagName.toLowerCase() + (e.id ? '#' + e.id : ''), nombre, anillo: !!anillo, outline: s.outlineStyle + ' ' + s.outlineWidth,
+  if (!e.__paradaTab) e.__paradaTab = (window.__nTab = (window.__nTab || 0) + 1);   // identidad del elemento: dos enlaces pueden llamarse igual
+  return { uid: e.__paradaTab, el: e.tagName.toLowerCase() + (e.id ? '#' + e.id : ''), nombre, anillo: !!anillo, outline: s.outlineStyle + ' ' + s.outlineWidth,
     enPantalla: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width > 0 && r.height > 0,
     sinNombre: !nombre && !/^(input|select|textarea|canvas|div|iframe|video)$/.test(e.tagName.toLowerCase()) };
 }
@@ -251,8 +252,8 @@ async def probar(pagina, url, w, movil, a, fallos, avisos):
         f = await pagina.evaluate(JS_FOCO)
         if not f:
             continue
-        clave = (f['el'], f['nombre'])
-        if clave in vistas and len(paradas) > 3:
+        clave = f['uid']
+        if clave in vistas:
             break
         vistas.add(clave)
         paradas.append(f)
