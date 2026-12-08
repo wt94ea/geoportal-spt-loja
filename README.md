@@ -93,6 +93,21 @@ Opcional: `--ebk CARPETA` escribe además los puntos del perímetro urbano de Lo
 
 Las tipografías (Archivo y Source Serif 4, licencia SIL OFL 1.1) están en `assets/fuentes/` y se sirven desde el propio sitio.
 
+## Probar una página antes de publicar
+
+`tools/probar_sitio.py` abre la página en un navegador real a 390 px y 1440 px y revisa consola, imágenes, teclado, foco, tamaño táctil, contraste y metadatos.
+
+1. Instala una sola vez: `pip install playwright` y después `playwright install chromium`.
+2. En una terminal, dentro de la carpeta del repositorio: `python -m http.server 8000`
+3. En otra terminal:
+
+   ```text
+   python tools/probar_sitio.py http://localhost:8000/ --espera 4000 --capturas capturas/geoportal
+   python tools/probar_sitio.py http://localhost:8000/3d/ --espera 9000 --capturas capturas/visor3d
+   ```
+
+Resultado esperado: un informe por ancho y, al final, `Fallos: 0`. Los avisos (⚠) no hacen fallar la prueba.
+
 ## Nota
 
 El archivo `CNAME_para_activar_dominio.txt` contiene el dominio sugerido. No lo subas como `CNAME` hasta tener configurado el DNS.
