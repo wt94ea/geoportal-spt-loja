@@ -1,0 +1,152 @@
+{
+  "_leeme": "Configuración de tools/capas_web.py. «origen» empieza por «originales:» (carpeta privada, fuera del repositorio) o por «repo:» (archivo ya publicado). «campos» lista lo único que se publica: nombre de salida → campo del original, o «=texto» para un valor fijo. «zoom_max» es el zoom más cercano en que se usa la capa y fija la simplificación. «fecha» es la del original (AAAA-MM-DD); si falta, se usa la fecha del archivo.",
+  "decimales": 6,
+  "limite_mb": 5,
+  "capas": [
+    {
+      "id": "perimetro_urbano",
+      "titulo": "Perímetro urbano de Loja",
+      "origen": "originales:perimetro_loja/perimetro_loja.shp",
+      "zoom_max": 17,
+      "campos": {
+        "nombre": "=Perímetro urbano de Loja",
+        "categoria": "CATEGORIA",
+        "descripcion": "DESCRIPCI"
+      },
+      "fuente": "PUGS 2023 del cantón Loja, capa LÍMITES_URBANOS (cabecera cantonal). Se usa la copia de trabajo de Geoarquitec (perimetro_loja.shp): la misma superficie, 6060,19 ha, y como máximo 4,3 m de diferencia en un tramo",
+      "salida": "data/web/perimetro_urbano.geojson",
+      "fecha": "2026-06-22"
+    },
+    {
+      "id": "parroquias_urbanas",
+      "titulo": "Parroquias urbanas de Loja",
+      "origen": "originales:parroquias_loja/parroquias_loja.shp",
+      "zoom_max": 16,
+      "campos": {
+        "id": "COD_PARROQ",
+        "nombre": "PARROQUIA",
+        "nivel": "=urbana",
+        "canton": "=Loja",
+        "provincia": "=Loja",
+        "etiqueta": "=si"
+      },
+      "valores": {
+        "nombre": {
+          "SUCRE": "Sucre",
+          "SAN SEBASTIÁN": "San Sebastián",
+          "PUNZARA": "Punzara",
+          "SAGRARIO": "El Sagrario",
+          "EL VALLE": "El Valle",
+          "CARIGAN": "Carigán"
+        },
+        "etiqueta": {
+          "si": true
+        }
+      },
+      "punto_etiqueta": {
+        "Sucre": [
+          -79.227319,
+          -3.993852
+        ],
+        "San Sebastián": [
+          -79.199511,
+          -4.028146
+        ],
+        "Punzara": [
+          -79.210202,
+          -4.03167
+        ],
+        "El Sagrario": [
+          -79.196445,
+          -3.997925
+        ],
+        "El Valle": [
+          -79.20764,
+          -3.961199
+        ],
+        "Carigán": [
+          -79.234159,
+          -3.956887
+        ]
+      },
+      "fuente": "PUGS 2023 del cantón Loja, capa PARROQUIAS_URBANAS_CIUDAD_LOJA. Geometría idéntica a la de la geodatabase PUGS_2023.gdb",
+      "salida": "data/web/parroquias_urbanas.geojson",
+      "fecha": "2026-06-22"
+    },
+    {
+      "id": "parroquias_rurales",
+      "titulo": "Parroquias del sur del Ecuador",
+      "origen": "repo:data/parroquias.js",
+      "filtro": {
+        "nivel": [
+          "parroquia",
+          "cabecera"
+        ]
+      },
+      "zoom_max": 12,
+      "campos": {
+        "id": "id",
+        "nombre": "nombre",
+        "nivel": "nivel",
+        "canton": "canton",
+        "provincia": "provincia",
+        "lon": "lon",
+        "lat": "lat",
+        "etiqueta": "etiqueta"
+      },
+      "fuente": "INEC, División Político-Administrativa 2012 (Loja, Zamora Chinchipe, El Oro y Azuay). Se parte de la versión ya simplificada a 25 m porque el shapefile original no está en la carpeta de originales",
+      "salida": "data/web/parroquias_rurales.geojson",
+      "fecha": "2026-10-26"
+    },
+    {
+      "id": "sondeos_spt",
+      "titulo": "Sondeos SPT (tabla histórica anonimizada)",
+      "origen": "repo:data/spt_puntos.geojson",
+      "campos": {
+        "codigo": "codigo",
+        "provincia": "provincia",
+        "canton": "canton",
+        "zona_publica": "zona_publica",
+        "anio_ensayo": "anio_ensayo",
+        "elevacion_msnm": "elevacion_msnm",
+        "profundidad_sondeo_m": "profundidad_sondeo_m",
+        "n60": "n60",
+        "capacidad_portante_kg_cm2": "capacidad_portante_kg_cm2",
+        "limite_liquido_pct": "limite_liquido_pct",
+        "limite_plastico_pct": "limite_plastico_pct",
+        "indice_plasticidad_pct": "indice_plasticidad_pct",
+        "humedad_pct": "humedad_pct",
+        "profundidad_cimentacion_m": "profundidad_cimentacion_m",
+        "aashto": "aashto",
+        "tipo_suelo": "tipo_suelo",
+        "sucs": "sucs",
+        "nivel_freatico": "nivel_freatico",
+        "tipo_cimentacion": "tipo_cimentacion",
+        "resistencia_n60": "resistencia_n60",
+        "aptitud_referencial": "aptitud_referencial"
+      },
+      "fuente": "informes de suelos de Geoarquitec, 2022 a 2026. Se parte del GeoJSON ya anonimizado; no se publican «registro_fuente» (identificador interno) ni «privacidad» (valor constante)",
+      "salida": "data/web/sondeos_spt.geojson",
+      "fecha": "2026-07-04"
+    }
+  ],
+  "js": [
+    {
+      "ruta": "3d/data/perimetro.js",
+      "constante": "PERIMETRO",
+      "de": [
+        "perimetro_urbano"
+      ],
+      "forma": "geometria"
+    },
+    {
+      "ruta": "3d/data/parroquias.js",
+      "constante": "PARROQUIAS",
+      "de": [
+        "parroquias_urbanas",
+        "parroquias_rurales"
+      ],
+      "forma": "coleccion"
+    }
+  ]
+}

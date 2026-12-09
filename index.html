@@ -1,153 +1,126 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Geoarquitec | Geoportal Geotécnico SPT</title>
-  <meta name="description" content="Geoportal profesional de sondeos SPT con datos públicos anonimizados."/>
-  <link rel="preconnect" href="https://unpkg.com"/>
-  <link rel="preconnect" href="https://server.arcgisonline.com"/>
-  <link
-  rel="stylesheet"
-  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-  crossorigin=""
-/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Geoportal geotécnico de Loja | Geoarquitec</title>
+  <meta name="description" content="Sondeos SPT de Geoarquitec en Loja y el sur del Ecuador: capacidad admisible, N60, humedad y tipo de suelo. Datos anonimizados, de referencia preliminar.">
+  <meta name="theme-color" content="#151D2A">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_EC">
+  <meta property="og:site_name" content="Geoarquitec">
+  <meta property="og:url" content="https://geoportal.geoarquitec.com/">
+  <meta property="og:title" content="Geoportal geotécnico de Loja | Geoarquitec">
+  <meta property="og:description" content="Sondeos SPT, capacidad admisible, N60 y humedad en Loja y el sur del Ecuador. Referencia preliminar.">
+  <meta property="og:image" content="https://geoportal.geoarquitec.com/assets/og-geoportal.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Modelo 3D de Loja con los sondeos SPT sobre el relieve">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://geoportal.geoarquitec.com/">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-g.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-g.png?v=3">
-  <link rel="stylesheet" href="assets/style.css?v=parroquias-1"/>
+  <link rel="preconnect" href="https://server.arcgisonline.com">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/archivo-latin-variable.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="assets/tokens.css?v=1.0.0">
+  <link rel="stylesheet" href="assets/style.css?v=f3-1">
 </head>
-<body>
-  
-  <div class="shell">
-    <aside class="sidebar" id="sidebar">
-      <section class="brand">
-       <button
-  id="sidebar-toggle"
-  type="button"
-  aria-label="Ocultar panel y mostrar mapa"
-  title="Mostrar mapa"
->
-  <span aria-hidden="true">‹</span>
-</button>
-        <img src="assets/logo-geoarquitec.png?v=1" alt="Geoarquitec"/>
-        <h1>Geoportal Geotécnico SPT</h1>
-        <a class="btn-3d" href="3d/" title="Abrir el modelo 3D del subsuelo (sondeos, estratigrafía e interpolaciones EBK)">
-          <span class="btn-3d-ico" aria-hidden="true">▲</span>
-          <span><strong>EBK 3D</strong><small>Subsuelo en 3D · relieve real · interpolaciones</small></span>
+<body data-ga>
+  <a class="saltar" href="#map">Saltar al mapa</a>
+
+  <div class="app" id="app">
+    <aside class="panel" id="panel" aria-label="Capas y filtros">
+      <header class="panel__cabecera">
+        <a class="marca" href="https://geoarquitec.com/" aria-label="Geoarquitec, volver al sitio web">
+          <img src="assets/logo-geoarquitec-oscuro.webp" alt="" width="132" height="125">
         </a>
+        <button id="panel-cerrar" class="icono" type="button" aria-label="Cerrar el panel y ver el mapa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <a class="volver" href="https://geoarquitec.com/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>geoarquitec.com
+        </a>
+        <h1>Geoportal geotécnico</h1>
+        <p class="entrada">Sondeos SPT de Geoarquitec en Loja y el sur del Ecuador. Los datos se publican sin nombres de clientes ni de predios.</p>
+        <a class="ga-boton boton-3d" href="3d/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
+          Explorar Loja en 3D
+        </a>
+      </header>
 
-<p>
-  Plataforma institucional de Geoarquitec para consulta, análisis y
-  visualización de información geotécnica. Los datos publicados han sido
-  anonimizados para proteger la identidad de clientes y proyectos.
-</p>
-        
-      </section>
+      <div class="ga-aviso" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v5M12 18h.01"/></svg>
+        <p><strong>Referencia preliminar.</strong> Estos mapas orientan la planificación, pero no sustituyen el estudio geotécnico de cada predio.</p>
+      </div>
 
-      <section class="card" hidden>
-        <h2>Panel ejecutivo</h2>
-        <div class="kpis">
-          <div class="kpi"><span>SPT visibles</span><strong id="total-points">0</strong></div>
-          <div class="kpi"><span>N60 promedio</span><strong id="avg-n60">-</strong></div>
-          <div class="kpi"><span>Cap. portante prom.</span><strong id="avg-cp">-</strong></div>
-          <div class="kpi"><span>Con nivel freático</span><strong id="nf-count">-</strong></div>
-          <div class="kpi"><span>Humedad prom.</span><strong id="avg-h">-</strong></div>
-          <div class="kpi">
-  <span>Modo de publicación</span>
-  <strong style="font-size:15px">Público anonimizado</strong>
-</div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Controles de análisis</h2>
-        <label for="metric-select">Variable de simbología</label>
-        <select id="metric-select">
-          <option value="capacidad_portante_kg_cm2">Capacidad portante kg/cm²</option>
-          <option value="n60">N60</option>
-          <option value="humedad_pct">Humedad natural %</option>
-          <option value="elevacion_msnm">Elevación msnm</option>
+      <section class="bloque" aria-labelledby="t-sondeos">
+        <h2 id="t-sondeos">Sondeos</h2>
+        <label for="variable">Colorear por</label>
+        <select id="variable">
+          <option value="qadm">Capacidad admisible (kg/cm²)</option>
+          <option value="n60">N60 (golpes)</option>
+          <option value="humedad">Humedad natural (%)</option>
+          <option value="elevacion">Elevación (m s. n. m.)</option>
+          <option value="suelo">Tipo de suelo (SUCS)</option>
         </select>
-
-        <div class="controls-grid">
-          <div>
-            <label for="sucs-filter">SUCS</label>
-            <select id="sucs-filter"><option value="TODOS">Todos</option></select>
-          </div>
-          <div>
-            <label for="nf-filter">Nivel freático</label>
-            <select id="nf-filter"><option value="TODOS">Todos</option></select>
-          </div>
+        <div class="dos">
+          <div><label for="f-sucs">SUCS</label><select id="f-sucs"><option value="">Todos</option></select></div>
+          <div><label for="f-nf">Nivel freático</label><select id="f-nf"><option value="">Todos</option></select></div>
+          <div><label for="f-canton">Cantón</label><select id="f-canton"><option value="">Todos</option></select></div>
+          <div><label for="f-zona">Zona</label><select id="f-zona"><option value="">Todas</option></select></div>
         </div>
-
-        <div class="controls-grid">
-          <div>
-            <label for="canton-filter">Cantón</label>
-            <select id="canton-filter"><option value="TODOS">Todos</option></select>
-          </div>
-          <div>
-            <label for="zona-filter">Zona pública</label>
-            <select id="zona-filter"><option value="TODOS">Todos</option></select>
-          </div>
+        <label for="buscar">Buscar por código o SUCS</label>
+        <input id="buscar" type="search" placeholder="SPT-024 o CL" autocomplete="off">
+        <div class="fila-accion">
+          <p id="conteo" class="conteo" role="status" aria-live="polite"></p>
+          <button id="restablecer" class="ga-boton ga-boton--linea" type="button">Restablecer filtros</button>
         </div>
-
-        <label for="search-code">Buscar código o SUCS</label>
-        <input id="search-code" type="search" placeholder="Ej.: SPT-024 o CL"/>
-
-        <div style="margin-top:12px">
-  <button id="reset-btn" class="secondary">Restablecer filtros</button>
-</div>
       </section>
 
-
-      <details class="card records-card">
-  <summary>Registros visibles</summary>
-  <div class="data-panel" id="data-list"></div>
-</details>
-
-      <section class="card">
-        <h2>Privacidad técnica</h2>
-        <p class="note">
-          La capa pública no incluye <strong>dueño del predio</strong>, <strong>barrio</strong>, <strong>parroquia</strong> ni nombres específicos del lugar perforado.
-          La visualización muestra códigos SPT y variables técnicas. Los mapas generados constituyen una herramienta preliminar de apoyo a la planificación y no sustituyen los estudios geotécnicos específicos por predio.
-        </p>
+      <section class="bloque" aria-labelledby="t-superficie">
+        <h2 id="t-superficie">Superficie interpolada</h2>
+        <label for="superficie">Capa</label>
+        <select id="superficie">
+          <option value="">Ninguna</option>
+          <option value="n60">N60</option>
+          <option value="n60_error">N60, incertidumbre</option>
+          <option value="capacidad_portante">Capacidad admisible</option>
+          <option value="capacidad_portante_error">Capacidad admisible, incertidumbre</option>
+          <option value="humedad">Humedad natural</option>
+          <option value="humedad_error">Humedad natural, incertidumbre</option>
+        </select>
+        <label class="rango" for="opacidad"><span>Opacidad</span><output id="opacidad-valor" for="opacidad">70 %</output></label>
+        <input id="opacidad" type="range" min="10" max="100" step="5" value="70">
+        <p class="nota">Interpolación EBK dentro del perímetro urbano de Loja. Solo se muestra una superficie a la vez.</p>
       </section>
+
+      <details class="bloque lista" id="lista-caja">
+        <summary>Sondeos visibles <span id="lista-n" class="ga-etiqueta"></span></summary>
+        <div id="lista" class="lista__filas"></div>
+      </details>
+
+      <footer class="panel__pie">
+        <p>La capa pública no incluye dueño del predio, barrio ni parroquia. Conserva el código del sondeo, el cantón y las variables técnicas.</p>
+        <p>Fuente: informes de suelos de Geoarquitec, 2022 a 2026. Datos publicados el 4 de julio de 2026.</p>
+      </footer>
     </aside>
 
-        <section id="map" aria-label="Mapa geotécnico SPT"></section>
-
-  </div><!-- Cierre de .shell -->
-
-  <div class="topbar">
-    <div class="status-pill">
-      <span class="dot"></span>
-      Geoarquitec · Plataforma geotécnica
-    </div>
-
-    <div class="status-pill">
-      geoportal.geoarquitec.com
-    </div>
+    <main class="mapa-caja">
+      <div class="barra-mapa">
+        <button id="panel-abrir" class="boton-panel" type="button" aria-controls="panel" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Capas y filtros
+        </button>
+        <a class="acceso" href="https://geoarquitec.com/" aria-label="Volver a la web de Geoarquitec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Web</a>
+        <a class="ga-boton acceso-3d" href="3d/">Loja en 3D</a>
+      </div>
+      <div id="map" tabindex="-1" aria-label="Mapa de sondeos SPT"></div>
+      <div id="estado" class="estado" role="alert" hidden></div>
+    </main>
   </div>
 
-  <button
-  id="sidebar-restore"
-  class="sidebar-restore"
-  type="button"
-  aria-label="Mostrar panel de análisis"
-  title="Mostrar panel"
->
-  <span aria-hidden="true">☰</span>
-</button>
-
-<script
-  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-  crossorigin=""
-></script>
-
-<script src="data/parroquias.js?v=1"></script>
-<script src="assets/app.js?v=geoportal-parroquias-2"></script>
-
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script src="assets/ga-mapa.js?v=f3-1"></script>
+  <script src="assets/app.js?v=f3-1"></script>
 </body>
 </html>

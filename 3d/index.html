@@ -1,142 +1,170 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>Geoarquitec | Subsuelo SPT 3D</title>
-<meta name="description" content="Modelo 3D de sondeos SPT de GEOARQUITEC en Loja: estratigrafía a profundidad real, N60, humedad y capacidad admisible interpoladas (EBK). Datos anonimizados."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<title>Loja en 3D: relieve y subsuelo | Geoarquitec</title>
+<meta name="description" content="Modelo 3D de Loja con el relieve real y los sondeos SPT de Geoarquitec: estratigrafía a su profundidad, N60, humedad y capacidad admisible. Datos anonimizados, de referencia preliminar."/>
+<meta name="theme-color" content="#151D2A"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="es_EC"/>
+<meta property="og:site_name" content="Geoarquitec"/>
+<meta property="og:url" content="https://geoportal.geoarquitec.com/3d/"/>
+<meta property="og:title" content="Loja en 3D: relieve y subsuelo | Geoarquitec"/>
+<meta property="og:description" content="El relieve de Loja y sus sondeos SPT en un modelo 3D. Referencia preliminar."/>
+<meta property="og:image" content="https://geoportal.geoarquitec.com/assets/og-geoportal.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="Modelo 3D de Loja con los sondeos SPT sobre el relieve"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="canonical" href="https://geoportal.geoarquitec.com/3d/"/>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=3"/>
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-g.png"/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap"/>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fuentes/archivo-latin-variable.woff2" crossorigin/>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css"/>
-<link rel="stylesheet" href="assets/style.css?v=capas1"/>
+<link rel="stylesheet" href="../assets/tokens.css?v=1.0.0"/>
+<link rel="stylesheet" href="assets/style.css?v=f3-1"/>
 </head>
-<body>
+<body data-ga>
+<a class="saltar" href="#map">Saltar al mapa</a>
 <div class="app">
-  <aside class="panel" id="panel">
-    <button id="panel-min" class="panel-min" aria-label="Ocultar panel de opciones" title="Ocultar panel">−</button>
+  <aside class="panel" id="panel" aria-label="Opciones del modelo">
+    <button id="panel-min" class="panel-min" type="button" aria-label="Ocultar el panel de opciones" title="Ocultar el panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <header class="brand">
-      <img src="assets/logo_geoarquitec.png" alt="GEOARQUITEC"/>
-      <h1>Geoportal Geotécnico SPT</h1>
-      <p class="sub">Plataforma institucional de Geoarquitec para consulta, análisis y visualización de información geotécnica. Los datos publicados han sido anonimizados para proteger la identidad de clientes y proyectos.</p>
+      <a class="marca" href="https://geoarquitec.com/" aria-label="Geoarquitec, volver al sitio web"><img src="../assets/logo-geoarquitec-oscuro.webp" alt="" width="132" height="125"/></a>
+      <nav class="volver" aria-label="Otras páginas">
+        <a href="https://geoarquitec.com/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>geoarquitec.com</a>
+        <a href="../">Geoportal 2D</a>
+      </nav>
+      <h1>Loja en 3D</h1>
+      <p class="sub">El relieve de Loja y los sondeos SPT de Geoarquitec, cada estrato a su profundidad. Los datos se publican sin nombres de clientes ni de predios.</p>
     </header>
 
-    <section class="block">
-      <h2>Controles de análisis</h2>
-      <div class="seg" role="group" aria-label="Modo de profundidad">
-        <button class="seg-btn" data-mode="sub" id="mode-sub">Subsuelo (rayos X)</button>
-        <button class="seg-btn active" data-mode="up" id="mode-up">Sobre el relieve</button>
+    <div class="ga-aviso" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v5M12 18h.01"/></svg>
+      <p><strong>Referencia preliminar.</strong> Este modelo orienta la planificación, pero no sustituye el estudio geotécnico de cada predio.</p>
+    </div>
+
+    <section class="block" aria-labelledby="t-sondeos">
+      <h2 id="t-sondeos">Sondeos</h2>
+      <div class="seg" role="group" aria-label="Posición de las columnas">
+        <button class="seg-btn" type="button" data-mode="sub" id="mode-sub" aria-pressed="false">Subsuelo (rayos X)</button>
+        <button class="seg-btn active" type="button" data-mode="up" id="mode-up" aria-pressed="true">Sobre el relieve</button>
       </div>
-      <label class="range-label" for="exag">Exageración vertical <output id="exag-out">25×</output></label>
+      <label class="range-label" for="exag"><span>Exageración vertical</span><output id="exag-out" for="exag">25×</output></label>
       <input type="range" id="exag" min="1" max="40" step="1" value="25"/>
-      <label for="color-by">Color de los intervalos</label>
+      <label for="color-by">Colorear los estratos por</label>
       <select id="color-by">
-        <option value="sucs">Clasificación SUCS</option>
-        <option value="n60">N60 (reportado o estimado)</option>
-        <option value="hum">Humedad natural %</option>
-        <option value="calidad">Estado de calidad</option>
+        <option value="sucs">Tipo de suelo (SUCS)</option>
+        <option value="n60">N60 (golpes)</option>
+        <option value="hum">Humedad natural (%)</option>
+        <option value="calidad">Estado de revisión</option>
       </select>
-      <div class="legend" id="legend"></div>
     </section>
 
-    <section class="block">
-      <h2>Interpolación (EBK)</h2>
+    <section class="block" aria-labelledby="t-superficie">
+      <h2 id="t-superficie">Superficie interpolada</h2>
       <label for="raster-sel">Capa</label>
       <select id="raster-sel">
         <option value="">Ninguna</option>
-        <option value="qadm_pred" selected>q admisible</option>
-        <option value="qadm_se">q admisible · error estándar</option>
-        <option value="n60_pred">N60 (solo reportado)</option>
-        <option value="n60_se">N60 · error estándar</option>
+        <option value="qadm_pred" selected>Capacidad admisible</option>
+        <option value="qadm_se">Capacidad admisible, incertidumbre</option>
+        <option value="n60_pred">N60</option>
+        <option value="n60_se">N60, incertidumbre</option>
         <option value="hum_pred">Humedad natural</option>
-        <option value="hum_se">Humedad · error estándar</option>
+        <option value="hum_se">Humedad natural, incertidumbre</option>
       </select>
-      <label class="range-label" for="raster-op">Opacidad <output id="raster-op-out">25 %</output></label>
+      <label class="range-label" for="raster-op"><span>Opacidad</span><output id="raster-op-out" for="raster-op">25 %</output></label>
       <input type="range" id="raster-op" min="0" max="100" step="5" value="25"/>
-      <div class="legend" id="raster-legend"></div>
-      <p class="raster-val" id="raster-val">Pasa el cursor o toca el mapa para leer el valor.</p>
+      <p class="raster-val" id="raster-val" role="status"></p>
       <p class="hint" id="raster-note"></p>
     </section>
 
-    <section class="block">
-      <h2>Terreno</h2>
+    <section class="block" aria-labelledby="t-terreno">
+      <h2 id="t-terreno">Terreno</h2>
       <div class="grid2">
-        <label class="chk"><input type="checkbox" id="terrain-on" checked/> Relieve 3D (MDT 3 m)</label>
+        <label class="chk"><input type="checkbox" id="terrain-on" checked/> Relieve 3D (MDT de 3 m)</label>
         <label class="chk"><input type="checkbox" id="hillshade-on" checked/> Sombreado</label>
       </div>
-      <label class="range-label" for="terrain-ex">Exageración del relieve <output id="terrain-ex-out">1,5×</output></label>
+      <label class="range-label" for="terrain-ex"><span>Exageración del relieve</span><output id="terrain-ex-out" for="terrain-ex">1,5×</output></label>
       <input type="range" id="terrain-ex" min="1" max="3" step="0.25" value="1.5"/>
       <div class="grid2">
-        <label class="chk"><input type="checkbox" id="parr-on" checked/> Parroquias urbanas</label>
+        <label class="chk"><input type="checkbox" id="parr-on" checked/> Parroquias</label>
         <label class="chk"><input type="checkbox" id="parr-lab" checked/> Nombres</label>
       </div>
       <p class="hint" id="terrain-note"></p>
     </section>
 
-    <section class="block">
-      <h2>Filtros</h2>
+    <section class="block" aria-labelledby="t-filtros">
+      <h2 id="t-filtros">Filtros</h2>
       <div class="grid2">
         <div><label for="f-ambito">Ámbito</label><select id="f-ambito"><option value="">Todos los sondeos</option><option value="URBANO">Perímetro urbano de Loja</option></select></div>
         <div><label for="f-canton">Cantón</label><select id="f-canton"><option value="">Todos</option></select></div>
         <div><label for="f-parr">Parroquia</label><select id="f-parr"><option value="">Todas</option></select></div>
         <div><label for="f-sucs">SUCS</label><select id="f-sucs"><option value="">Todos</option></select></div>
       </div>
-      <label for="q">Buscar sondeo</label>
-      <input id="q" type="search" placeholder="Código, p. ej. SPT-016383" autocomplete="off"/>
-      <div class="btns"><button id="reset" class="ghost">Restablecer filtros</button><button id="fit">Encuadrar</button></div>
+      <label for="q">Buscar sondeo por código</label>
+      <input id="q" type="search" placeholder="SPT-016383" autocomplete="off"/>
+      <div class="btns"><button id="reset" class="ghost" type="button">Restablecer filtros</button><button id="fit" class="ghost" type="button">Encuadrar</button></div>
     </section>
 
-    <section class="block corte-block">
-      <h2>Corte geotécnico</h2>
-      <p class="hint" style="margin:0 0 8px">Elige 2 o 3 sondeos cercanos y se dibuja la sección: columnas a su cota, estratos SUCS correlacionados y N60. Es una correlación interpretativa, no un modelo geológico.</p>
+    <section class="block corte-block" aria-labelledby="t-corte">
+      <h2 id="t-corte">Corte geotécnico</h2>
+      <p class="hint">Con 2 o 3 sondeos cercanos se dibuja la sección: columnas a su cota, estratos correlacionados y N60. Es una correlación interpretativa, no un modelo geológico.</p>
       <div class="grid2">
-        <button id="corte-sel" class="ghost">Seleccionar sondeos</button>
-        <button id="corte-gen" disabled>Generar corte</button>
+        <button id="corte-sel" class="ghost" type="button">Seleccionar sondeos</button>
+        <button id="corte-gen" type="button" disabled>Generar corte</button>
       </div>
-      <label class="range-label" for="corte-dmax">Distancia máxima entre sondeos <output id="corte-dmax-out">500 m</output></label>
+      <label class="range-label" for="corte-dmax"><span>Distancia máxima entre sondeos</span><output id="corte-dmax-out" for="corte-dmax">500 m</output></label>
       <input type="range" id="corte-dmax" min="100" max="1500" step="50" value="500"/>
       <div class="chips" id="corte-chips"></div>
-      <p class="hint" id="corte-msg"></p>
+      <p class="hint" id="corte-msg" role="status"></p>
     </section>
 
     <details class="lista-wrap" id="lista-wrap">
-      <summary>Registros visibles <span id="lista-n" class="pill"></span></summary>
+      <summary>Sondeos visibles <span id="lista-n" class="ga-etiqueta"></span></summary>
       <div class="lista" id="lista"></div>
     </details>
 
-    <section class="block ficha" id="ficha" hidden>
+    <section class="block ficha" id="ficha" hidden aria-labelledby="ficha-id">
       <div class="ficha-head">
-        <h2 id="ficha-id">—</h2>
-        <button class="ghost small" id="ficha-close" aria-label="Cerrar ficha">✕</button>
+        <h2 id="ficha-id">Sondeo</h2>
+        <button class="ghost small" id="ficha-close" type="button" aria-label="Cerrar la ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <dl class="meta" id="ficha-meta"></dl>
       <svg id="perfil" viewBox="0 0 320 300" role="img" aria-label="Perfil del sondeo"></svg>
-      <p class="hint">Barras: intervalos SUCS. Puntos: N60 por ensayo (● reportado, ○ estimado).</p>
+      <p class="hint">Barras: estratos por tipo de suelo. Puntos: N60 de cada ensayo; relleno si es reportado, hueco si es estimado.</p>
     </section>
 
     <footer class="foot">
-      <p>Valores <strong>estimados</strong> = N<sub>campo</sub>·CE·CB·CR·CS con CE = 1,0 (martillo de seguridad). Nunca sustituyen al N60 reportado. Posiciones con datum declarado por práctica de campo, no acreditado por informe.</p>
+      <p>N60 estimado = N de campo × CE × CB × CR × CS, con CE = 1,0 (martillo de seguridad). Nunca sustituye al N60 reportado.</p>
+      <p>Coordenadas en WGS 84 / UTM zona 17 Sur (EPSG:32717), por práctica de campo; los informes no la acreditan.</p>
+      <p id="pie-fuente"></p>
     </footer>
   </aside>
 
   <main class="map-wrap">
     <div id="map" aria-label="Mapa 3D de sondeos"></div>
-    <button id="panel-toggle" class="panel-fab" aria-label="Mostrar panel de opciones" title="Opciones">☰</button>
     <div class="hud">
-      <a class="hud-chip title back" href="../" title="Volver al geoportal 2D">‹ Geoportal 2D</a>
-      <div class="hud-chip title"><span class="dot"></span>Plataforma geotécnica 3D</div>
-      <div class="hud-chip title muted"><strong id="k-sond">–</strong>&nbsp;sondeos · EPSG:32717</div>
+      <button id="panel-toggle" class="panel-fab" type="button" aria-controls="panel" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Opciones</button>
+      <a class="hud-chip enlace" href="https://geoarquitec.com/" aria-label="Volver a la web de Geoarquitec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Web</a>
+      <a class="hud-chip enlace" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Geoportal 2D</a>
+      <div class="hud-chip conteo"><strong id="k-sond">0</strong>&nbsp;sondeos</div>
+      <div class="hud-chip coordenadas" id="coordenadas" aria-hidden="true"><span id="coord-geo">Coordenadas del cursor</span><span id="coord-utm" class="sec">WGS 84 y UTM zona 17 Sur</span></div>
     </div>
     <div class="tooltip" id="tip" hidden></div>
-    <aside class="map-legend" id="map-legend"></aside>
-    <aside class="map-legend left" id="map-legend-int"></aside>
+    <div class="leyendas" id="leyendas">
+      <button type="button" class="leyendas__boton" id="leyendas-boton" aria-expanded="true">Ocultar leyenda</button>
+      <section class="ga-leyenda" id="map-legend" aria-label="Leyenda de la superficie"></section>
+      <section class="ga-leyenda" id="map-legend-int" aria-label="Leyenda de los estratos"></section>
+      <p class="leyendas__aviso" id="leyendas-aviso"></p>
+    </div>
     <div class="mini-card" id="mini" hidden></div>
     <section class="corte-panel" id="corte" hidden aria-label="Corte geotécnico">
-      <div class="corte-head"><strong id="corte-titulo">Corte geotécnico</strong><div class="corte-btns"><button class="ghost small" id="corte-png">Descargar PNG</button><button class="ghost small" id="corte-close" aria-label="Cerrar corte">✕</button></div></div>
+      <div class="corte-head"><strong id="corte-titulo">Corte geotécnico</strong><div class="corte-btns"><button class="ghost small" id="corte-png" type="button">Descargar PNG</button><button class="ghost small" id="corte-close" type="button" aria-label="Cerrar el corte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
       <div class="corte-svgwrap"><svg id="corte-svg" role="img" aria-label="Sección geotécnica entre sondeos"></svg></div>
     </section>
-    <div class="ayuda" id="ayuda">Rueda: zoom · arrastrar: mover · clic derecho o Ctrl + arrastrar: girar e inclinar · clic en un sondeo: ficha</div>
+    <div class="ayuda" id="ayuda">Rueda: acercar. Arrastrar: mover. Clic derecho o Ctrl + arrastrar: girar e inclinar. Clic en un sondeo: su ficha.</div>
   </main>
 </div>
 
@@ -148,6 +176,7 @@
 <script src="data/rasters/rasters.js"></script>
 <script src="data/perimetro.js"></script>
 <script src="data/parroquias.js"></script>
-<script src="assets/app.js?v=qadm1"></script>
+<script src="../assets/ga-mapa.js?v=f3-1"></script>
+<script src="assets/app.js?v=f3-1"></script>
 </body>
 </html>

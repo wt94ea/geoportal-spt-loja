@@ -1,0 +1,346 @@
+/*! GEOARQUITEC · Sistema visual compartido · v1.0.0 · 2026-12-08
+ *
+ * Un solo archivo para geoarquitec.com y geoportal.geoarquitec.com.
+ * Vive duplicado, byte a byte, en los dos repositorios:
+ *     geoarquitec-web      /tokens.css          + /fuentes/
+ *     geoportal-spt-loja   /assets/tokens.css   + /assets/fuentes/
+ * Si cambias uno, copia el archivo al otro y sube el número de versión.
+ *
+ * Contenido
+ *   1. Tipografías (servidas desde el propio sitio)
+ *   2. Tokens primitivos: escalas de color de la marca
+ *   3. Tokens semánticos: tema claro (por defecto) y tema oscuro
+ *   4. Tipografía, espaciado, radios, sombras, movimiento y capas
+ *   5. Cartografía: paletas de mapas temáticos
+ *   6. Componentes compartidos: foco, botón, etiqueta, aviso y leyenda
+ *
+ * Todos los nombres empiezan por --ga- para no chocar con variables anteriores.
+ * Las paletas de la sección 5 se comprueban con tools/validar_paletas.py.
+ */
+
+/* ───────────────────────────── 1. Tipografías ───────────────────────────── */
+/* Archivo (Omnibus-Type, licencia SIL OFL 1.1). Variable en peso (100–900) y anchura (62–125 %).
+   La anchura hace el trabajo de jerarquía que en un mapa hace la rotulación:
+   títulos algo extendidos, texto normal, rótulos y cifras condensados. */
+@font-face {
+  font-family: "Archivo";
+  src: url("fuentes/archivo-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+/* Source Serif 4 cursiva (Adobe, SIL OFL 1.1). Solo para topónimos y pies de figura,
+   como la cursiva que nombra ríos y relieve en una hoja topográfica. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fuentes/source-serif-4-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* ─────────────────────── 2. Tokens primitivos: color ─────────────────────── */
+  /* Tinta: azul marino del logotipo (700) y su escala. Los pasos claros son los neutros del sistema. */
+  --ga-tinta-0:   #FFFFFF;
+  --ga-tinta-50:  #F5F7F9;
+  --ga-tinta-100: #EAEDF2;
+  --ga-tinta-200: #D8DDE4;
+  --ga-tinta-300: #B7BECA;
+  --ga-tinta-400: #8993A2;
+  --ga-tinta-500: #5C687B;
+  --ga-tinta-600: #404E62;
+  --ga-tinta-700: #222D3E;   /* logotipo */
+  --ga-tinta-800: #1B2534;
+  --ga-tinta-900: #151D2A;
+  --ga-tinta-950: #0E141E;
+
+  /* Naranja: el del logotipo (500). Reservado para la acción principal y el acento. */
+  --ga-naranja-50:  #FFF1EA;
+  --ga-naranja-100: #FFE3D4;
+  --ga-naranja-200: #FFC8AD;
+  --ga-naranja-300: #FEA97F;
+  --ga-naranja-400: #F99360;
+  --ga-naranja-500: #F07E47;   /* logotipo */
+  --ga-naranja-600: #D4642E;
+  --ga-naranja-700: #AE4917;   /* naranja legible como texto sobre papel: 5,6:1 */
+  --ga-naranja-800: #8B3B17;
+  --ga-naranja-900: #662D14;
+
+  /* Hidro: azul de la hidrografía y de la retícula UTM. Enlaces de datos, información y foco. */
+  --ga-hidro-100: #DAEDFB;
+  --ga-hidro-200: #B5D9F6;
+  --ga-hidro-300: #88BEEA;
+  --ga-hidro-400: #5B9ED8;
+  --ga-hidro-500: #337FC0;
+  --ga-hidro-600: #1D66A7;
+  --ga-hidro-700: #154E87;
+  --ga-hidro-800: #103865;
+
+  /* Estado: siempre con icono o texto, nunca solo color. */
+  --ga-ok-600:      #177C52;
+  --ga-ok-100:      #DEF5E8;
+  --ga-ok-300:      #61D19A;
+  --ga-aviso-600:   #865900;
+  --ga-aviso-100:   #FEEDC9;
+  --ga-aviso-300:   #F0BA59;
+  --ga-alerta-600:  #B02B27;
+  --ga-alerta-100:  #FFE9E6;
+  --ga-alerta-300:  #F7857D;
+
+  /* ─────────────────────── 3. Tokens semánticos: tema claro ─────────────────────── */
+  color-scheme: light;
+  --ga-fondo:          var(--ga-tinta-0);     /* página */
+  --ga-fondo-2:        var(--ga-tinta-50);    /* banda alterna */
+  --ga-superficie:     var(--ga-tinta-0);     /* tarjeta, panel, ventana emergente */
+  --ga-superficie-2:   var(--ga-tinta-100);   /* relleno de controles, zonas hundidas */
+  --ga-texto:          var(--ga-tinta-700);   /* 13,9:1 sobre fondo */
+  --ga-texto-2:        var(--ga-tinta-500);   /* 5,6:1 sobre fondo · 4,8:1 sobre superficie-2 */
+  --ga-texto-acento:   var(--ga-naranja-700); /* 5,6:1 sobre fondo */
+  --ga-borde:          var(--ga-tinta-200);   /* separadores, no informativos */
+  --ga-borde-control:  var(--ga-tinta-400);   /* contorno de campos y botones: 3,1:1 */
+  --ga-accion:         var(--ga-naranja-500); /* fondo del botón principal */
+  --ga-accion-activa:  var(--ga-naranja-400);
+  --ga-accion-texto:   var(--ga-tinta-900);   /* 6,3:1 sobre accion */
+  --ga-subrayado:      var(--ga-naranja-600);
+  --ga-enlace:         var(--ga-hidro-600);   /* 6,0:1 sobre fondo */
+  --ga-foco:           var(--ga-hidro-600);   /* anillo de foco: 6,0:1 sobre fondo */
+  --ga-info-fondo:     var(--ga-hidro-100);
+  --ga-info-texto:     var(--ga-hidro-800);
+  --ga-ok:             var(--ga-ok-600);
+  --ga-ok-fondo:       var(--ga-ok-100);
+  --ga-aviso:          var(--ga-aviso-600);
+  --ga-aviso-fondo:    var(--ga-aviso-100);
+  --ga-alerta:         var(--ga-alerta-600);
+  --ga-alerta-fondo:   var(--ga-alerta-100);
+  --ga-velo:           rgb(14 20 30 / 0.55);  /* capa sobre imagen para leer texto encima */
+
+  /* ─────────────────────── 4. Tipografía ─────────────────────── */
+  --ga-fuente:           "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ga-fuente-toponimo:  "Source Serif 4", Georgia, "Times New Roman", serif;
+  --ga-ancho-titulo:     112%;   /* font-stretch de títulos */
+  --ga-ancho-texto:      100%;
+  --ga-ancho-rotulo:     84%;    /* leyendas, cifras, controles de mapa */
+  --ga-peso-texto:       400;
+  --ga-peso-medio:       500;
+  --ga-peso-titulo:      600;
+
+  --ga-t-nota:     0.8125rem;                           /* 13 px · notas y rótulos */
+  --ga-t-pie:      0.9375rem;                           /* 15 px · pies, controles */
+  --ga-t-texto:    1.0625rem;                           /* 17 px · texto corrido */
+  --ga-t-entrada:  clamp(1.125rem, 0.6vw + 1rem, 1.3125rem); /* 18–21 px · entradilla */
+  --ga-t-h3:       1.3125rem;                           /* 21 px */
+  --ga-t-h2:       clamp(1.75rem, 2.6vw + 0.9rem, 2.75rem);  /* 28–44 px */
+  --ga-t-h1:       clamp(2.375rem, 5.2vw + 0.9rem, 4.75rem); /* 38–76 px */
+  --ga-linea-titulo:  1.04;
+  --ga-linea-h2:      1.12;
+  --ga-linea-texto:   1.55;
+  --ga-linea-rotulo:  1.3;
+  --ga-tracking-titulo: -0.02em;
+  --ga-medida:        64ch;      /* ancho máximo de un párrafo */
+
+  /* ─────────────────────── Espaciado (base 4 px) ─────────────────────── */
+  --ga-e-1:  0.25rem;   /*  4 */
+  --ga-e-2:  0.5rem;    /*  8 */
+  --ga-e-3:  0.75rem;   /* 12 */
+  --ga-e-4:  1rem;      /* 16 */
+  --ga-e-5:  1.5rem;    /* 24 */
+  --ga-e-6:  2rem;      /* 32 */
+  --ga-e-7:  3rem;      /* 48 */
+  --ga-e-8:  4rem;      /* 64 */
+  --ga-e-9:  6rem;      /* 96 */
+  --ga-margen:   clamp(1.25rem, 5vw, 5rem);        /* margen lateral de página */
+  --ga-seccion:  clamp(3.5rem, 8vw, 7rem);         /* separación vertical entre secciones */
+  --ga-pagina:   84rem;                            /* ancho máximo del contenido */
+  --ga-toque:    2.75rem;                          /* 44 px · tamaño mínimo de un control táctil */
+
+  /* ─────────────────────── Radios, líneas, sombras ─────────────────────── */
+  /* El radio crece con el tamaño de la pieza: control < tarjeta < imagen. */
+  --ga-radio-1:    4px;     /* muestras de leyenda, casillas */
+  --ga-radio-2:    8px;     /* botones, campos, etiquetas */
+  --ga-radio-3:    14px;    /* tarjetas, paneles, ventanas emergentes */
+  --ga-radio-4:    22px;    /* imágenes y mapas grandes */
+  --ga-radio-pill: 999px;
+  --ga-linea:      1px;
+  --ga-linea-2:    2px;
+  --ga-sombra-1:   0 1px 2px rgb(21 29 42 / 0.10);                                  /* control */
+  --ga-sombra-2:   0 2px 6px rgb(21 29 42 / 0.08), 0 10px 28px rgb(21 29 42 / 0.12); /* flota sobre el mapa */
+  --ga-sombra-3:   0 4px 10px rgb(21 29 42 / 0.10), 0 22px 56px rgb(21 29 42 / 0.22);/* diálogo */
+
+  /* ─────────────────────── Movimiento y capas ─────────────────────── */
+  --ga-dur-1:   120ms;
+  --ga-dur-2:   220ms;
+  --ga-curva:   cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ga-z-control:  500;
+  --ga-z-panel:    1000;
+  --ga-z-flotante: 2000;
+  --ga-z-aviso:    3000;
+
+  /* ─────────────────────── 5. Cartografía ─────────────────────── */
+  /* Secuenciales, 5 clases, un solo tono, de claro (valor bajo) a oscuro (valor alto).
+     Cada magnitud tiene su tono para que no se confundan dos capas distintas: N60 en ocre, capacidad admisible
+     en violeta, humedad en verde agua, incertidumbre en gris pizarra y elevación en verde. Ninguna superficie
+     va en azul: en un mapa, una mancha azul se lee como agua.
+     Luminosidad OKLCH 0,765 → 0,420: el extremo claro se distingue sobre blanco (≥ 2:1)
+     y el oscuro sobre el mapa oscuro (≥ 2:1), así la misma rampa sirve en la web y en el geoportal. */
+  --ga-mapa-n60-1: #DCA952;  --ga-mapa-n60-2: #CF8523;  --ga-mapa-n60-3: #BB6400;  --ga-mapa-n60-4: #A04700;  --ga-mapa-n60-5: #803011;
+  --ga-mapa-qadm-1: #B9ACCA; --ga-mapa-qadm-2: #A68CBC; --ga-mapa-qadm-3: #936CA9; --ga-mapa-qadm-4: #7F4E90; --ga-mapa-qadm-5: #673671;
+  --ga-mapa-humedad-1: #81C3AB; --ga-mapa-humedad-2: #4AAB9A; --ga-mapa-humedad-3: #10918A; --ga-mapa-humedad-4: #007477; --ga-mapa-humedad-5: #005862;
+  --ga-mapa-error-1: #ADB5BB; --ga-mapa-error-2: #8E9AA4; --ga-mapa-error-3: #70808F; --ga-mapa-error-4: #52677A; --ga-mapa-error-5: #374F64;
+  --ga-mapa-relieve-1: #A6BC8C; --ga-mapa-relieve-2: #80A56C; --ga-mapa-relieve-3: #5A8D55; --ga-mapa-relieve-4: #3B7349; --ga-mapa-relieve-5: #23593D;
+
+  /* Divergente, 7 clases: violeta (por debajo) · gris neutro (en el umbral) · naranja (por encima).
+     Solo cuando exista un umbral acordado o una diferencia (predicho − medido). */
+  --ga-mapa-div-1: #65347C; --ga-mapa-div-2: #906BAC; --ga-mapa-div-3: #BBA7D2;
+  --ga-mapa-div-4: #E3E5E8;
+  --ga-mapa-div-5: #D9A579; --ga-mapa-div-6: #BD6021; --ga-mapa-div-7: #862803;
+
+  /* Categórica de suelos (SUCS agrupado), 7 clases.
+     El tono dice el grupo; el paso oscuro, la alta plasticidad. El código SUCS va siempre escrito. */
+  --ga-suelo-grava:         #5D7DC8;   /* GW GP GM GC y dobles */
+  --ga-suelo-arena:         #A68000;   /* SW SP SM SC y dobles */
+  --ga-suelo-limo-baja:     #00B3A9;   /* ML */
+  --ga-suelo-limo-alta:     #187249;   /* MH */
+  --ga-suelo-arcilla-baja:  #E97074;   /* CL, CL-ML */
+  --ga-suelo-arcilla-alta:  #B23B19;   /* CH */
+  --ga-suelo-organico:      #884183;   /* OL OH PT */
+  --ga-suelo-sin-dato:      #CFD5DC;   /* sin clasificación: siempre con contorno y trama */
+
+  /* Símbolos de mapa */
+  --ga-mapa-sin-dato:   #CFD5DC;
+  --ga-mapa-trazo:      #151D2A;   /* contorno de puntos sobre base clara */
+  --ga-mapa-halo:       #FFFFFF;   /* contorno sobre base oscura o satélite; halo exterior sobre base clara */
+  --ga-mapa-seleccion:  #F07E47;
+  --ga-mapa-perimetro:  #F07E47;
+}
+
+/* ─────────────────────── Tema oscuro ───────────────────────
+   Se activa con data-tema="oscuro" en <html> (geoportal) o en una sección (bandas oscuras de la web). */
+[data-tema="oscuro"] {
+  color-scheme: dark;
+  --ga-fondo:          var(--ga-tinta-950);
+  --ga-fondo-2:        var(--ga-tinta-900);
+  --ga-superficie:     var(--ga-tinta-900);
+  --ga-superficie-2:   var(--ga-tinta-800);
+  --ga-texto:          var(--ga-tinta-50);    /* 15,8:1 sobre superficie */
+  --ga-texto-2:        var(--ga-tinta-300);   /* 9,1:1 sobre superficie · 8,3:1 sobre superficie-2 */
+  --ga-texto-acento:   var(--ga-naranja-400); /* 7,6:1 sobre superficie */
+  --ga-borde:          var(--ga-tinta-600);
+  --ga-borde-control:  var(--ga-tinta-400);   /* 5,5:1 sobre superficie */
+  --ga-accion:         var(--ga-naranja-500); /* 6,3:1 sobre superficie */
+  --ga-accion-activa:  var(--ga-naranja-400);
+  --ga-accion-texto:   var(--ga-tinta-950);
+  --ga-subrayado:      var(--ga-naranja-500);
+  --ga-enlace:         var(--ga-hidro-300);   /* 8,5:1 sobre superficie */
+  --ga-foco:           var(--ga-tinta-0);
+  --ga-info-fondo:     rgb(136 190 234 / 0.14);
+  --ga-info-texto:     var(--ga-hidro-200);
+  --ga-ok:             var(--ga-ok-300);
+  --ga-ok-fondo:       rgb(97 209 154 / 0.14);
+  --ga-aviso:          var(--ga-aviso-300);
+  --ga-aviso-fondo:    rgb(240 186 89 / 0.14);
+  --ga-alerta:         var(--ga-alerta-300);
+  --ga-alerta-fondo:   rgb(247 133 125 / 0.14);
+  --ga-sombra-1:   0 1px 2px rgb(0 0 0 / 0.40);
+  --ga-sombra-2:   0 2px 6px rgb(0 0 0 / 0.30), 0 12px 32px rgb(0 0 0 / 0.40);
+  --ga-sombra-3:   0 4px 10px rgb(0 0 0 / 0.35), 0 24px 60px rgb(0 0 0 / 0.55);
+}
+
+/* ─────────────────────── 6. Componentes compartidos ─────────────────────── */
+
+/* Foco de teclado: mismo anillo en los dos sitios. */
+.ga-foco:focus-visible,
+[data-ga] :focus-visible {
+  outline: 3px solid var(--ga-foco);
+  outline-offset: 2px;
+  border-radius: var(--ga-radio-1);
+}
+
+/* Cifras alineadas para tablas, leyendas y coordenadas. */
+.ga-cifras { font-variant-numeric: tabular-nums; font-stretch: var(--ga-ancho-rotulo); }
+
+/* Topónimo o pie de figura. */
+.ga-toponimo { font-family: var(--ga-fuente-toponimo); font-style: italic; font-weight: 400; letter-spacing: 0.005em; }
+
+/* Botón. Variantes: principal (por defecto), .ga-boton--linea, .ga-boton--discreto. */
+.ga-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ga-e-2);
+  min-height: var(--ga-toque); padding: var(--ga-e-2) var(--ga-e-5);
+  border: var(--ga-linea-2) solid transparent; border-radius: var(--ga-radio-2);
+  background: var(--ga-accion); color: var(--ga-accion-texto);
+  font: var(--ga-peso-titulo) var(--ga-t-pie)/1.2 var(--ga-fuente); font-stretch: var(--ga-ancho-texto);
+  text-decoration: none; cursor: pointer;
+  transition: background-color var(--ga-dur-1) var(--ga-curva), border-color var(--ga-dur-1) var(--ga-curva), color var(--ga-dur-1) var(--ga-curva);
+}
+.ga-boton:hover { background: var(--ga-accion-activa); }
+.ga-boton:active { transform: translateY(1px); }
+.ga-boton:focus-visible { outline: 3px solid var(--ga-foco); outline-offset: 2px; }
+.ga-boton[disabled], .ga-boton[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ga-boton--linea { background: transparent; color: var(--ga-texto); border-color: var(--ga-borde-control); }
+.ga-boton--linea:hover { background: var(--ga-superficie-2); border-color: var(--ga-texto); }
+.ga-boton--discreto { background: transparent; color: var(--ga-texto); padding-inline: var(--ga-e-3); }
+.ga-boton--discreto:hover { background: var(--ga-superficie-2); }
+.ga-boton svg { width: 1.125em; height: 1.125em; flex: none; }
+
+/* Etiqueta de estado. Variantes: --ok, --aviso, --info. Lleva siempre texto. */
+.ga-etiqueta {
+  display: inline-flex; align-items: center; gap: var(--ga-e-1);
+  padding: 0.125rem var(--ga-e-2); border-radius: var(--ga-radio-pill);
+  background: var(--ga-superficie-2); color: var(--ga-texto);
+  font: var(--ga-peso-medio) var(--ga-t-nota)/1.4 var(--ga-fuente); font-stretch: var(--ga-ancho-rotulo);
+  white-space: nowrap;
+}
+.ga-etiqueta--ok    { background: var(--ga-ok-fondo);    color: var(--ga-ok); }
+.ga-etiqueta--aviso { background: var(--ga-aviso-fondo); color: var(--ga-aviso); }
+.ga-etiqueta--info  { background: var(--ga-info-fondo);  color: var(--ga-info-texto); }
+
+/* Aviso de carácter preliminar. Va junto a todo mapa de suelos. */
+.ga-aviso {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--ga-e-3); align-items: start;
+  padding: var(--ga-e-3) var(--ga-e-4); border-radius: var(--ga-radio-2);
+  background: var(--ga-aviso-fondo); color: var(--ga-texto);
+  font: var(--ga-peso-texto) var(--ga-t-nota)/1.45 var(--ga-fuente);
+}
+.ga-aviso > svg { width: 1.125rem; height: 1.125rem; margin-top: 0.1rem; color: var(--ga-aviso); }
+.ga-aviso strong { font-weight: var(--ga-peso-titulo); }
+
+/* Leyenda cartográfica: título con unidad, clases con rango, fuente, fecha y aviso.
+   Estructura:
+     <section class="ga-leyenda" aria-label="Leyenda">
+       <h3 class="ga-leyenda__titulo">N60 <span class="ga-leyenda__unidad">golpes</span></h3>
+       <ul class="ga-leyenda__clases">
+         <li><span class="ga-leyenda__muestra" style="--c:var(--ga-mapa-n60-1)"></span> Menos de 10</li> …
+       </ul>
+       <p class="ga-leyenda__fuente">Fuente · fecha</p>
+       <p class="ga-leyenda__nota">Referencia preliminar…</p>
+     </section>                                                                       */
+.ga-leyenda {
+  display: grid; gap: var(--ga-e-2);
+  padding: var(--ga-e-3) var(--ga-e-4); border-radius: var(--ga-radio-3);
+  background: var(--ga-superficie); color: var(--ga-texto);
+  box-shadow: var(--ga-sombra-2);
+  font: var(--ga-peso-texto) var(--ga-t-nota)/var(--ga-linea-rotulo) var(--ga-fuente); font-stretch: var(--ga-ancho-rotulo);
+  font-variant-numeric: tabular-nums;
+}
+.ga-leyenda__titulo { margin: 0; font-size: var(--ga-t-pie); font-weight: var(--ga-peso-titulo); font-stretch: var(--ga-ancho-texto); line-height: 1.25; }
+.ga-leyenda__unidad { font-weight: var(--ga-peso-texto); color: var(--ga-texto-2); }
+.ga-leyenda__clases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3125rem; }
+.ga-leyenda__clases li { display: grid; grid-template-columns: 1.75rem 1fr; gap: var(--ga-e-2); align-items: center; }
+.ga-leyenda__muestra {
+  width: 1.75rem; height: 0.875rem; border-radius: var(--ga-radio-1);
+  background: var(--c, var(--ga-mapa-sin-dato));
+  box-shadow: inset 0 0 0 1px rgb(14 20 30 / 0.28);
+}
+.ga-leyenda__muestra--punto { width: 0.875rem; height: 0.875rem; border-radius: 50%; justify-self: center; box-shadow: 0 0 0 1.5px var(--ga-mapa-trazo); }
+.ga-leyenda__muestra--sin-dato {
+  background: repeating-linear-gradient(135deg, var(--ga-mapa-sin-dato) 0 3px, #8993A2 3px 4px);
+}
+.ga-leyenda__rampa { height: 0.75rem; border-radius: var(--ga-radio-1); box-shadow: inset 0 0 0 1px rgb(14 20 30 / 0.28); }
+.ga-leyenda__extremos { display: flex; justify-content: space-between; color: var(--ga-texto-2); }
+.ga-leyenda__fuente, .ga-leyenda__nota { margin: 0; color: var(--ga-texto-2); }
+.ga-leyenda__nota { padding-top: var(--ga-e-2); border-top: var(--ga-linea) solid var(--ga-borde); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-boton { transition: none; }
+}
