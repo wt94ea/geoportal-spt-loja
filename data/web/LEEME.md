@@ -1,6 +1,6 @@
 # Capas para la web
 
-Generado por `tools/capas_web.py` el 2026-12-08 12:43. **No edites estos archivos a mano**: cambia `tools/capas_web.json` y vuelve a generar.
+Generado por `tools/capas_web.py` el 2026-12-08 19:13. **No edites estos archivos a mano**: cambia `tools/capas_web.json` y vuelve a generar.
 
 Todas las capas están en EPSG:4326 (WGS 84), con 6 decimales, y solo llevan los campos listados.
 Los originales (SHP y GPKG) viven fuera del repositorio y no se modifican.
@@ -22,8 +22,8 @@ Con `--comprobar` solo muestra el resultado, sin escribir.
 
 ## Campos publicados
 
-- **Perímetro urbano de Loja**: `categoria`, `descripcion`, `nombre`. Fuente: shapefile perimetro_loja.shp del archivo de Geoarquitec; fuente institucional por confirmar
-- **Parroquias urbanas de Loja**: `canton`, `etiqueta`, `id`, `lat`, `lon`, `nivel`, `nombre`, `provincia`. Fuente: shapefile parroquias_loja.shp del archivo de Geoarquitec; fuente institucional por confirmar
+- **Perímetro urbano de Loja**: `categoria`, `descripcion`, `nombre`. Fuente: PUGS 2023 del cantón Loja, capa LÍMITES_URBANOS (cabecera cantonal). Se usa la copia de trabajo de Geoarquitec (perimetro_loja.shp): la misma superficie, 6060,19 ha, y como máximo 4,3 m de diferencia en un tramo
+- **Parroquias urbanas de Loja**: `canton`, `etiqueta`, `id`, `lat`, `lon`, `nivel`, `nombre`, `provincia`. Fuente: PUGS 2023 del cantón Loja, capa PARROQUIAS_URBANAS_CIUDAD_LOJA. Geometría idéntica a la de la geodatabase PUGS_2023.gdb
 - **Parroquias del sur del Ecuador**: `canton`, `etiqueta`, `id`, `lat`, `lon`, `nivel`, `nombre`, `provincia`. Fuente: INEC, División Político-Administrativa 2012 (Loja, Zamora Chinchipe, El Oro y Azuay). Se parte de la versión ya simplificada a 25 m porque el shapefile original no está en la carpeta de originales
 - **Sondeos SPT (tabla histórica anonimizada)**: `aashto`, `anio_ensayo`, `aptitud_referencial`, `canton`, `capacidad_portante_kg_cm2`, `codigo`, `elevacion_msnm`, `humedad_pct`, `indice_plasticidad_pct`, `limite_liquido_pct`, `limite_plastico_pct`, `n60`, `nivel_freatico`, `profundidad_cimentacion_m`, `profundidad_sondeo_m`, `provincia`, `resistencia_n60`, `sucs`, `tipo_cimentacion`, `tipo_suelo`, `zona_publica`. Fuente: informes de suelos de Geoarquitec, 2022 a 2026. Se parte del GeoJSON ya anonimizado; no se publican «registro_fuente» (identificador interno) ni «privacidad» (valor constante)
 

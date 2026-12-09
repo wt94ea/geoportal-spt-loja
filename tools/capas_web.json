@@ -13,7 +13,7 @@
         "categoria": "CATEGORIA",
         "descripcion": "DESCRIPCI"
       },
-      "fuente": "shapefile perimetro_loja.shp del archivo de Geoarquitec; fuente institucional por confirmar",
+      "fuente": "PUGS 2023 del cantón Loja, capa LÍMITES_URBANOS (cabecera cantonal). Se usa la copia de trabajo de Geoarquitec (perimetro_loja.shp): la misma superficie, 6060,19 ha, y como máximo 4,3 m de diferencia en un tramo",
       "salida": "data/web/perimetro_urbano.geojson",
       "fecha": "2026-06-22"
     },
@@ -69,7 +69,7 @@
           -3.956887
         ]
       },
-      "fuente": "shapefile parroquias_loja.shp del archivo de Geoarquitec; fuente institucional por confirmar",
+      "fuente": "PUGS 2023 del cantón Loja, capa PARROQUIAS_URBANAS_CIUDAD_LOJA. Geometría idéntica a la de la geodatabase PUGS_2023.gdb",
       "salida": "data/web/parroquias_urbanas.geojson",
       "fecha": "2026-06-22"
     },

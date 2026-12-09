@@ -131,7 +131,7 @@ function style(base){
   return { version:8,
     sources:{ base:{ type:'raster', tiles:BASES[base].tiles, tileSize:256, attribution:BASES[base].attribution, maxzoom:19 },
       dem:{ type:'raster-dem', tiles:DEM_TILES, tileSize:256, encoding:'terrarium', minzoom:9, maxzoom:15, bounds:DEM_BOUNDS, attribution:'MDT de 3 m, Geoarquitec' },
-      perimetro:{ type:'geojson', data:{ type:'Feature', geometry:PERIMETRO, properties:{} } },
+      perimetro:{ type:'geojson', data:{ type:'Feature', geometry:PERIMETRO, properties:{} }, attribution:'Límite urbano y parroquias urbanas: PUGS 2023 del cantón Loja' },
       parroquias:{ type:'geojson', data:PARR_FC },
       ...rasterSources() },
     terrain: S.terrain ? { source:'dem', exaggeration:S.terrainEx } : undefined,

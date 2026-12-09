@@ -249,13 +249,14 @@
   function cargarReferencia() {
     const json = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
     json(DATOS.perimetro).then((fc) => {
-      L.geoJSON(fc, { pane: 'parroquias', style: { color: GA.token('--ga-mapa-perimetro'), weight: 2.5, fill: false }, interactive: false }).addTo(capaPerimetro);
+      L.geoJSON(fc, { pane: 'parroquias', style: { color: GA.token('--ga-mapa-perimetro'), weight: 2.5, fill: false }, interactive: false, attribution: 'Límite urbano: PUGS 2023 del cantón Loja' }).addTo(capaPerimetro);
     }).catch(() => {});
     Promise.all([json(DATOS.parroquiasUrbanas), json(DATOS.parroquiasRurales)]).then(([urb, rur]) => {
       const pts = estado.datos.features.map((f) => f.geometry.coordinates);
       const feats = urb.features.concat(rur.features).map((f) => ({ ...f, properties: { ...f.properties, con: f.properties.nivel !== 'cabecera' && pts.some((pt) => dentro(pt, f.geometry)) } }));
       geoParroquias = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
         pane: 'parroquias', interactive: false, style: estiloParroquia,
+        attribution: 'Parroquias urbanas: PUGS 2023 del cantón Loja; rurales: INEC, 2012',
         filter: (f) => f.properties.nivel !== 'cabecera',
         onEachFeature: (f, capa) => {
           const p = f.properties;
