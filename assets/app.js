@@ -29,7 +29,7 @@
   // Variable de color de los puntos → campo del GeoJSON
   const CAMPOS = { qadm: 'capacidad_portante_kg_cm2', n60: 'n60', humedad: 'humedad_pct', elevacion: 'elevacion_msnm' };
   const FUENTE_SONDEOS = 'informes de suelos de Geoarquitec, 2022 a 2026.';
-  const FECHA_SONDEOS = 'Publicado el 4 de julio de 2026.';
+  const FECHA_SONDEOS = 'Publicado en julio de 2026.';
 
   const $ = (id) => document.getElementById(id);
   const movil = () => window.matchMedia('(max-width: 56.25rem)').matches;
@@ -38,14 +38,17 @@
 
   // ───────── mapa y bases ─────────
   const map = L.map('map', { zoomControl: false, preferCanvas: true, renderer: L.canvas({ tolerance: tactil ? 10 : 4 }) }).fitBounds(LOJA);
-  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-  const esri = (servicio, maxZoom, atribucion) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${servicio}/MapServer/tile/{z}/{y}/{x}`, { maxZoom, attribution: atribucion, updateWhenIdle: true, keepBuffer: 4 });
+  // Línea de créditos del mapa: solo la biblioteca y el mapa base en uso («Leaflet, Imágenes © Esri»).
+  // Las fuentes de los límites están en el pie del panel. OpenStreetMap y CARTO exigen su crédito cuando se usan sus mapas.
+  map.attributionControl.setPrefix(false);
+  const credito = (texto) => `<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, ${texto}`;
+  const esri = (servicio, maxZoom) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${servicio}/MapServer/tile/{z}/{y}/{x}`, { maxZoom, attribution: credito('Imágenes © Esri'), updateWhenIdle: true, keepBuffer: 4 });
   const bases = {
-    'Topográfico': esri('World_Topo_Map', 19, 'Teselas © Esri'),
-    'Claro': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '© OpenStreetMap, © CARTO', updateWhenIdle: true, keepBuffer: 4 }),
-    'Calles': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', updateWhenIdle: true, keepBuffer: 4 }),
-    'Satélite': esri('World_Imagery', 19, 'Imágenes © Esri'),
-    'Oscuro': esri('Canvas/World_Dark_Gray_Base', 16, 'Teselas © Esri'),
+    'Topográfico': esri('World_Topo_Map', 19),
+    'Claro': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: credito('© OpenStreetMap, © CARTO'), updateWhenIdle: true, keepBuffer: 4 }),
+    'Calles': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: credito('© OpenStreetMap'), updateWhenIdle: true, keepBuffer: 4 }),
+    'Satélite': esri('World_Imagery', 19),
+    'Oscuro': esri('Canvas/World_Dark_Gray_Base', 16),
   };
   const BASES_OSCURAS = new Set(['Satélite', 'Oscuro']);
   bases['Topográfico'].addTo(map);
@@ -85,7 +88,7 @@
   Object.entries(SUPERFICIES).forEach(([id, s]) => {
     superficies[id] = new CapaSuperficie(`tiles/${id}/{z}/{x}/{y}.png`, {
       pane: 'superficie', bounds: LOJA, noWrap: true, minNativeZoom: 10, maxNativeZoom: 16, maxZoom: 20, opacity: estado.opacidad,
-      updateWhenIdle: true, keepBuffer: 4, destino: GA.rampa(s.rampa).map(GA.rgb), attribution: 'interpolación EBK de Geoarquitec',
+      updateWhenIdle: true, keepBuffer: 4, destino: GA.rampa(s.rampa).map(GA.rgb),
     });
   });
 
@@ -249,14 +252,13 @@
   function cargarReferencia() {
     const json = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
     json(DATOS.perimetro).then((fc) => {
-      L.geoJSON(fc, { pane: 'parroquias', style: { color: GA.token('--ga-mapa-perimetro'), weight: 2.5, fill: false }, interactive: false, attribution: 'Límite urbano: PUGS 2023 del cantón Loja' }).addTo(capaPerimetro);
+      L.geoJSON(fc, { pane: 'parroquias', style: { color: GA.token('--ga-mapa-perimetro'), weight: 2.5, fill: false }, interactive: false }).addTo(capaPerimetro);
     }).catch(() => {});
     Promise.all([json(DATOS.parroquiasUrbanas), json(DATOS.parroquiasRurales)]).then(([urb, rur]) => {
       const pts = estado.datos.features.map((f) => f.geometry.coordinates);
       const feats = urb.features.concat(rur.features).map((f) => ({ ...f, properties: { ...f.properties, con: f.properties.nivel !== 'cabecera' && pts.some((pt) => dentro(pt, f.geometry)) } }));
       geoParroquias = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
         pane: 'parroquias', interactive: false, style: estiloParroquia,
-        attribution: 'Parroquias urbanas: PUGS 2023 del cantón Loja; rurales: INEC, 2012',
         filter: (f) => f.properties.nivel !== 'cabecera',
         onEachFeature: (f, capa) => {
           const p = f.properties;
