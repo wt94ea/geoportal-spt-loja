@@ -23,13 +23,14 @@ const FUENTE_SVG = 'Archivo, sans-serif';
 /* ---------- estado ---------- */
 const S = { mode:'up', exag:25, raster:'qadm_pred', rasterOp:0.25, terrain:true, hillshade:true, terrainEx:1.5, colorBy:'sucs', ambito:'', canton:'', parr:'', anio:'', sucs:'', q:'', sel:null, base:'dark', tilt:true, parrOn:true, parrLab:true };
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const FECHA_DATOS = (() => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((typeof META !== 'undefined' && META.fecha_export) || ''); return m ? `${+m[3]} de ${MESES[+m[2] - 1]} de ${m[1]}` : 'fecha no registrada'; })();
+// Las fechas se publican por mes, sin el día.
+const FECHA_DATOS = (() => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((typeof META !== 'undefined' && META.fecha_export) || ''); return m ? `${MESES[+m[2] - 1]} de ${m[1]}` : 'fecha no registrada'; })();
 const TITULOS_RASTER = { qadm_pred:'Capacidad admisible', qadm_se:'Capacidad admisible, incertidumbre', n60_pred:'N60', n60_se:'N60, incertidumbre', hum_pred:'Humedad natural', hum_se:'Humedad natural, incertidumbre' };
 // Fuente, fecha y alcance de cada interpolación. La de capacidad admisible es anterior a los valores adoptados que hoy publica cada sondeo.
 const NOTAS_RASTER = {
-  qadm: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 143 sondeos, 25 de octubre de 2026. Es anterior a la capacidad adoptada que hoy muestra cada sondeo y está pendiente de volver a interpolarse. Depende de la cimentación asumida en cada informe; validación cruzada r = 0,25.',
-  n60: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 416 ensayos con N60 reportado, 25 de octubre de 2026. Validación cruzada: RMS 11,1 golpes.',
-  hum: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 834 muestras, 25 de octubre de 2026. Validación cruzada: RMS 5,5 %.'
+  qadm: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 143 sondeos, octubre de 2026. Validación cruzada: r = 0,25.',
+  n60: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 416 ensayos con N60 reportado, octubre de 2026. Validación cruzada: RMS 11,1 golpes.',
+  hum: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 834 muestras, octubre de 2026. Validación cruzada: RMS 5,5 %.'
 };
 const sondById = new Map(SONDEOS.map(s => [s.id_spt, s]));
 const pub = s => s.codigo_publico || ('SPT-' + s.id_spt);  // código anonimizado para la interfaz
@@ -109,9 +110,10 @@ const DEM_BOUNDS = [-79.2773, -4.0823, -79.1675, -3.9202];  // cobertura de las 
 const BASES = {
   dark: { tiles:[], attribution:'' },  // Dark Tech: solo relieve sombreado del MDT, sin cartografía externa
   sat:  { tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imágenes © Esri' },
-  topo: { tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'], attribution:'Topográfico © Esri' },
+  topo: { tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'], attribution:'Imágenes © Esri' },
   osm:  { tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution:'© OpenStreetMap contributors' }
 };
+// Línea de créditos del mapa: solo la biblioteca (MapLibre) y el mapa base en uso. Las demás fuentes van en el pie del panel.
 // Solo se descarga la superficie elegida; las demás, al seleccionarlas (ahorra 0,6 MB en la primera carga)
 function rasterSource(k){ const b = RASTERS[k].bounds; // [W,N,E,S]
   return { type:'image', url:rasterUrl(k,'rgb'), coordinates:[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]] }; }
@@ -135,9 +137,9 @@ function style(base){
   layers.push({ id:'perimetro', type:'line', source:'perimetro', paint:{ 'line-color':T('--ga-mapa-perimetro'), 'line-width':2.5, 'line-opacity':0.95 } });
   return { version:8,
     sources:{ base:{ type:'raster', tiles:BASES[base].tiles, tileSize:256, attribution:BASES[base].attribution, maxzoom:19 },
-      dem:{ type:'raster-dem', tiles:DEM_TILES, tileSize:256, encoding:'terrarium', minzoom:9, maxzoom:15, bounds:DEM_BOUNDS, attribution:'MDT de 3 m, Geoarquitec' },
-      perimetro:{ type:'geojson', data:{ type:'Feature', geometry:PERIMETRO, properties:{} }, attribution:'Límite urbano y parroquias urbanas: PUGS 2023 del cantón Loja' },
-      contexto:{ type:'geojson', data:CONTEXTO, attribution:'País y provincia: INEC, DPA 2023' },
+      dem:{ type:'raster-dem', tiles:DEM_TILES, tileSize:256, encoding:'terrarium', minzoom:9, maxzoom:15, bounds:DEM_BOUNDS },
+      perimetro:{ type:'geojson', data:{ type:'Feature', geometry:PERIMETRO, properties:{} } },
+      contexto:{ type:'geojson', data:CONTEXTO },
       parroquias:{ type:'geojson', data:PARR_FC },
       ...rasterSources() },
     terrain: S.terrain ? { source:'dem', exaggeration:S.terrainEx } : undefined,
@@ -338,7 +340,7 @@ botonLeyendas.addEventListener('click', () => plegarLeyendas(!cajaLeyendas.class
 if (window.innerWidth <= 860) plegarLeyendas(true);
 // Coordenadas del cursor: geográficas y UTM zona 17 Sur
 map.on('mousemove', e => { const c = GA.textoCoordenadas(e.lngLat.lng, e.lngLat.lat); $('coord-geo').textContent = c.geo; $('coord-utm').textContent = 'UTM 17S: ' + c.utm; });
-$('pie-fuente').textContent = `Fuente: base maestra SPT de Geoarquitec. Datos del ${FECHA_DATOS}: ${SONDEOS.length} sondeos y ${INTERVALOS.length} estratos.`;
+$('pie-fuente').textContent = `Fuente: base maestra SPT de Geoarquitec. Datos de ${FECHA_DATOS}: ${SONDEOS.length} sondeos y ${INTERVALOS.length} estratos.`;
 
 /* ---------- rásteres de interpolación ---------- */
 const valImgs = {};
