@@ -100,6 +100,14 @@ Resultado esperado: una línea por capa, con `original intacto`, y al final `Esc
 
 Para añadir una capa, copia un bloque de `tools/capas_web.json`, cambia origen, campos y `zoom_max`, y vuelve a ejecutar.
 
+Capas de contexto del visor 3D (`3d/data/contexto.js`):
+
+| Capa | Origen | Nota |
+|---|---|---|
+| Contorno de Ecuador | `dpa2023/provincias_dpa2023.gpkg`: la capa `ORGANIZACION_TERRITORIAL_PROVINCIAL` de `PUGS_2023.gdb` exportada a GeoPackage (INEC, DPA 2023) | Unión de las provincias (`"disolver": true`), 150 m de tolerancia |
+| Provincia de Chimborazo | la misma | 40 m de tolerancia |
+| Parroquia Villa La Unión (Cajabamba), cantón Colta | paquete `ec-atlas` 0.0.7 (INEC 2015, generalizado, licencia MIT) | Límite aproximado, 72 vértices. Se sustituye exportando esa parroquia de la capa parroquial de la DPA 2023 y cambiando `origen` |
+
 ## Colores de las superficies interpoladas
 
 - **Visor 3D.** `python tools/colorear_rasters.py` vuelve a pintar `3d/data/rasters/*_rgb.png` con las rampas de `assets/tokens.css`. Los valores (`*_val.png`) no cambian. Ejecútalo después de exportar una interpolación nueva desde ArcGIS Pro o de cambiar una rampa.
