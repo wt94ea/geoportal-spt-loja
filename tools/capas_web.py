@@ -182,6 +182,16 @@ def convertir(capa, originales, decimales):
     if tol is None:
         tol = tolerancia_metros(capa['zoom_max'], lat) if capa.get('zoom_max') else 0
     metrico = g if g.crs.is_projected else g.to_crs(g.estimate_utm_crs())
+    if capa.get('disolver'):
+        # Une todas las entidades en una sola (por ejemplo, las provincias en el contorno del país).
+        metrico = gpd.GeoDataFrame({'geometry': [shapely.union_all(shapely.force_2d(metrico.geometry.values))]}, crs=metrico.crs)
+    if capa.get('area_min_km2'):
+        # Descarta islotes y partes menores que el umbral: no se distinguen a la escala de uso y pesan.
+        limite = capa['area_min_km2'] * 1e6
+        def sin_menores(geom):
+            partes = [p for p in (geom.geoms if geom.geom_type == 'MultiPolygon' else [geom]) if p.area >= limite]
+            return shapely.MultiPolygon(partes) if len(partes) != 1 else partes[0]
+        metrico = metrico.set_geometry(metrico.geometry.apply(sin_menores))
     metrico, modo = simplificar(metrico, tol)
     g = metrico.to_crs(4326)
 

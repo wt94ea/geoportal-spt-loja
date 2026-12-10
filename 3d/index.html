@@ -23,7 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../assets/fuentes/archivo-latin-variable.woff2" crossorigin/>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css"/>
 <link rel="stylesheet" href="../assets/tokens.css?v=1.0.0"/>
-<link rel="stylesheet" href="assets/style.css?v=f3-1"/>
+<link rel="stylesheet" href="assets/style.css?v=f3-2"/>
 </head>
 <body data-ga>
 <a class="saltar" href="#map">Saltar al mapa</a>
@@ -33,7 +33,7 @@
     <header class="brand">
       <a class="marca" href="https://geoarquitec.com/" aria-label="Geoarquitec, volver al sitio web"><img src="../assets/logo-geoarquitec-oscuro.webp" alt="" width="132" height="125"/></a>
       <nav class="volver" aria-label="Otras páginas">
-        <a href="https://geoarquitec.com/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>geoarquitec.com</a>
+        <a href="https://geoarquitec.com/" aria-label="Inicio: volver a geoarquitec.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg>Inicio</a>
         <a href="../">Geoportal 2D</a>
       </nav>
       <h1>Loja en 3D</h1>
@@ -91,6 +91,7 @@
       <div class="grid2">
         <label class="chk"><input type="checkbox" id="parr-on" checked/> Parroquias</label>
         <label class="chk"><input type="checkbox" id="parr-lab" checked/> Nombres</label>
+        <label class="chk"><input type="checkbox" id="ctx-on" checked/> País y provincia</label>
       </div>
       <p class="hint" id="terrain-note"></p>
     </section>
@@ -147,7 +148,7 @@
     <div id="map" aria-label="Mapa 3D de sondeos"></div>
     <div class="hud">
       <button id="panel-toggle" class="panel-fab" type="button" aria-controls="panel" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Opciones</button>
-      <a class="hud-chip enlace" href="https://geoarquitec.com/" aria-label="Volver a la web de Geoarquitec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Web</a>
+      <a class="hud-chip enlace" href="https://geoarquitec.com/" aria-label="Inicio: volver a geoarquitec.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg>Inicio</a>
       <a class="hud-chip enlace" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Geoportal 2D</a>
       <div class="hud-chip conteo"><strong id="k-sond">0</strong>&nbsp;sondeos</div>
       <div class="hud-chip coordenadas" id="coordenadas" aria-hidden="true"><span id="coord-geo">Coordenadas del cursor</span><span id="coord-utm" class="sec">WGS 84 y UTM zona 17 Sur</span></div>
@@ -176,7 +177,8 @@
 <script src="data/rasters/rasters.js"></script>
 <script src="data/perimetro.js"></script>
 <script src="data/parroquias.js"></script>
-<script src="../assets/ga-mapa.js?v=f3-1"></script>
-<script src="assets/app.js?v=f3-1"></script>
+<script src="data/contexto.js"></script>
+<script src="../assets/ga-mapa.js?v=f3-2"></script>
+<script src="assets/app.js?v=f3-2"></script>
 </body>
 </html>

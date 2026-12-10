@@ -27,7 +27,7 @@ const FECHA_DATOS = (() => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((typeof M
 const TITULOS_RASTER = { qadm_pred:'Capacidad admisible', qadm_se:'Capacidad admisible, incertidumbre', n60_pred:'N60', n60_se:'N60, incertidumbre', hum_pred:'Humedad natural', hum_se:'Humedad natural, incertidumbre' };
 // Fuente, fecha y alcance de cada interpolación. La de capacidad admisible es anterior a los valores adoptados que hoy publica cada sondeo.
 const NOTAS_RASTER = {
-  qadm: 'Fuente: interpolación EBK 2D de Geoarquitec sobre 143 sondeos, 25 de octubre de 2026. Es anterior a la capacidad adoptada que hoy muestra cada sondeo y está pendiente de volver a interpolarse. Depende de la cimentación asumida en cada informe; validación cruzada r = 0,25.',
+  qadm: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 143 sondeos, 25 de octubre de 2026. Es anterior a la capacidad adoptada que hoy muestra cada sondeo y está pendiente de volver a interpolarse. Depende de la cimentación asumida en cada informe; validación cruzada r = 0,25.',
   n60: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 416 ensayos con N60 reportado, 25 de octubre de 2026. Validación cruzada: RMS 11,1 golpes.',
   hum: 'Fuente: interpolación EBK 3D de Geoarquitec sobre 834 muestras, 25 de octubre de 2026. Validación cruzada: RMS 5,5 %.'
 };
@@ -59,6 +59,7 @@ const humTxt = i => i && i.humedad_ref_pct!=null ? fmt(i.humedad_ref_pct,1)+' %'
 function sucsAashto(s, ints){ const sucs = [...new Set(ints.map(i=>i.sucs).filter(Boolean))].slice(0,3).join(', ') || '—'; return sucs + ' / ' + (s.aashto_ref || '—'); }
 // Parroquia de cada sondeo (punto en polígono, ray casting sobre el GeoJSON WGS84)
 function pip(pt, ring){ let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++){ const [xi, yi] = ring[i], [xj, yj] = ring[j]; if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c; } return c; }
+const ctxOn = () => { const e = document.getElementById('ctx-on'); return !e || e.checked; };   // casilla «País y provincia»
 function inGeom(pt, g){ const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polys.some(p => pip(pt, p[0]) && !p.slice(1).some(h => pip(pt, h))); }
 const PARR_FC = JSON.parse(JSON.stringify(PARROQUIAS));
 SONDEOS.forEach(s => { s.parroquia = null; s.urbano = false; if (s.lon == null) return; const pt = [s.lon, s.lat]; const f = PARROQUIAS.features.find(f => f.properties.nivel === 'urbana' && inGeom(pt, f.geometry)) || PARROQUIAS.features.find(f => f.properties.nivel === 'parroquia' && inGeom(pt, f.geometry)); if (f){ s.parroquia = f.properties.nombre; s.canton_parr = f.properties.canton; } s.urbano = inGeom([s.lon, s.lat], PERIMETRO); });
@@ -127,11 +128,16 @@ function style(base){
   ];
   if (S.raster) layers.push(rasterLayer(S.raster));
   layers.push({ id:'parroquias', type:'line', source:'parroquias', layout:{ visibility: S.parrOn ? 'visible' : 'none' }, paint:{ 'line-color':['case', ['get','con_sondeos'], T('--ga-tinta-200'), T('--ga-tinta-400')], 'line-width':['case', ['get','con_sondeos'], 1.2, 0.8], 'line-opacity':['case', ['get','con_sondeos'], 0.8, 0.5], 'line-dasharray':[3,2] } });
+  // Contexto nacional: contorno de Ecuador (se desvanece al acercarse) y provincia de los sondeos de Colta
+  const ctxVis = ctxOn() ? 'visible' : 'none';
+  layers.push({ id:'pais', type:'line', source:'contexto', filter:['==', ['get','tipo'], 'pais'], layout:{ visibility: ctxVis }, paint:{ 'line-color':T('--ga-tinta-300'), 'line-width':['interpolate', ['linear'], ['zoom'], 4, 1, 9, 1.8], 'line-opacity':['interpolate', ['linear'], ['zoom'], 9.5, 0.9, 11.5, 0] } });
+  layers.push({ id:'provincia', type:'line', source:'contexto', filter:['==', ['get','tipo'], 'provincia'], layout:{ visibility: ctxVis }, paint:{ 'line-color':T('--ga-tinta-200'), 'line-width':1.6, 'line-opacity':0.85 } });
   layers.push({ id:'perimetro', type:'line', source:'perimetro', paint:{ 'line-color':T('--ga-mapa-perimetro'), 'line-width':2.5, 'line-opacity':0.95 } });
   return { version:8,
     sources:{ base:{ type:'raster', tiles:BASES[base].tiles, tileSize:256, attribution:BASES[base].attribution, maxzoom:19 },
       dem:{ type:'raster-dem', tiles:DEM_TILES, tileSize:256, encoding:'terrarium', minzoom:9, maxzoom:15, bounds:DEM_BOUNDS, attribution:'MDT de 3 m, Geoarquitec' },
       perimetro:{ type:'geojson', data:{ type:'Feature', geometry:PERIMETRO, properties:{} }, attribution:'Límite urbano y parroquias urbanas: PUGS 2023 del cantón Loja' },
+      contexto:{ type:'geojson', data:CONTEXTO, attribution:'País y provincia: INEC, DPA 2023' },
       parroquias:{ type:'geojson', data:PARR_FC },
       ...rasterSources() },
     terrain: S.terrain ? { source:'dem', exaggeration:S.terrainEx } : undefined,
@@ -161,6 +167,7 @@ const LOCALE = { 'NavigationControl.ZoomIn':'Acercar', 'NavigationControl.ZoomOu
 document.querySelectorAll('.maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out, .maplibregl-ctrl-compass').forEach(b => { const k = b.classList.contains('maplibregl-ctrl-zoom-in') ? 'ZoomIn' : b.classList.contains('maplibregl-ctrl-zoom-out') ? 'ZoomOut' : 'ResetBearing'; b.title = LOCALE['NavigationControl.' + k]; b.setAttribute('aria-label', b.title); });
 map.addControl(new maplibregl.ScaleControl({ unit:'metric', maxWidth:120 }), 'bottom-left');
 const overlay = new deck.MapboxOverlay({ interleaved:true, layers:[] });
+$('ctx-on').addEventListener('change', () => { ['pais','provincia'].forEach(id => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', ctxOn() ? 'visible' : 'none'); }); layers(); });
 map.addControl(overlay);
 
 /* ---------- capas deck ---------- */
@@ -195,7 +202,8 @@ function layers(){
   const labels = (S.parrOn && S.parrLab) ? new deck.TextLayer({ id:'parr-lab', data:PARR_FC.features.filter(f => f.properties.nivel === 'cabecera' ? map.getZoom() < 12.5 : (f.properties.etiqueta !== false && (f.properties.con_sondeos || f.properties.nivel === 'urbana') && (f.properties.nivel === 'urbana' ? map.getZoom() >= 12.5 : map.getZoom() < 14.5))), getPosition:f=>[f.properties.lon, f.properties.lat, (S.terrain ? 2300*S.terrainEx : 0)], getText:f=>f.properties.nivel === 'cabecera' ? 'Loja' : f.properties.nombre, getSize:f => f.properties.nivel === 'cabecera' ? 16 : (f.properties.nivel === 'urbana' ? 13 : 11), getColor:f => f.properties.nivel !== 'parroquia' ? [255,255,255,235] : [...RGB('--ga-tinta-200'),225], fontFamily:FUENTE_SVG, fontWeight:600, outlineWidth:3, outlineColor:[...RGB('--ga-tinta-950'),235], fontSettings:{ sdf:true }, characterSet:'auto', billboard:true, getTextAnchor:'middle', getAlignmentBaseline:'center' }) : null;
   const corteLine = CORTE.ids.length > 1 ? new deck.PathLayer({ id:'corte-linea', data:[CORTE.ids.map(id => { const s = sondById.get(id); return [s.lon, s.lat, (S.terrain ? (s.elevacion_msnm||0)*S.terrainEx : 0) + 2]; })], getPath:d=>d, getColor:[255,255,255,230], getWidth:3, widthUnits:'pixels', getDashArray:[6,4], dashJustified:true, extensions:[new deck.PathStyleExtension({ dash:true })] }) : null;
   const corteMarks = CORTE.ids.length ? new deck.ScatterplotLayer({ id:'corte-marcas', data:CORTE.ids.map(id=>sondById.get(id)), getPosition:s=>[s.lon,s.lat,(S.terrain?(s.elevacion_msnm||0)*S.terrainEx:0)+1], radiusMinPixels:9, radiusMaxPixels:16, getRadius:16, stroked:true, filled:false, lineWidthMinPixels:3, getLineColor:[255,255,255,240] }) : null;
-  overlay.setProps({ layers:[cols, heads, rech, axis, labels, corteLine, corteMarks].filter(Boolean) });
+  const provLab = (ctxOn() && S.parrLab && map.getZoom() < 11) ? new deck.TextLayer({ id:'prov-lab', data:CONTEXTO.features.filter(f => f.properties.tipo === 'provincia'), getPosition:f=>[f.properties.lon, f.properties.lat, 0], getText:f=>f.properties.nombre, getSize:13, getColor:[...RGB('--ga-tinta-200'),235], fontFamily:FUENTE_SVG, fontWeight:600, outlineWidth:3, outlineColor:[...RGB('--ga-tinta-950'),235], fontSettings:{ sdf:true }, characterSet:'auto', billboard:true, getTextAnchor:'middle', getAlignmentBaseline:'center' }) : null;
+  overlay.setProps({ layers:[cols, heads, rech, axis, labels, provLab, corteLine, corteMarks].filter(Boolean) });
   $('k-sond').textContent = vs.length;
   return vs;
 }

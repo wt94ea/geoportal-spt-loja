@@ -128,6 +128,67 @@
       "fuente": "informes de suelos de Geoarquitec, 2022 a 2026. Se parte del GeoJSON ya anonimizado; no se publican «registro_fuente» (identificador interno) ni «privacidad» (valor constante)",
       "salida": "data/web/sondeos_spt.geojson",
       "fecha": "2026-07-04"
+    },
+    {
+      "id": "ecuador_contorno",
+      "titulo": "Contorno de Ecuador",
+      "origen": "originales:dpa2023/provincias_dpa2023.gpkg",
+      "capa": "ORGANIZACION_TERRITORIAL_PROVINCIAL",
+      "disolver": true,
+      "area_min_km2": 2,
+      "tolerancia_m": 150,
+      "campos": {
+        "nombre": "=Ecuador",
+        "tipo": "=pais"
+      },
+      "fuente": "INEC, División Político-Administrativa 2023: capa ORGANIZACION_TERRITORIAL_PROVINCIAL de la geodatabase PUGS_2023.gdb, exportada a GeoPackage. Unión de las 24 provincias, las islas y la zona no delimitada; se omiten los islotes de menos de 2 km²",
+      "salida": "data/web/ecuador_contorno.geojson",
+      "fecha": "2024-10-11"
+    },
+    {
+      "id": "provincia_chimborazo",
+      "titulo": "Provincia de Chimborazo",
+      "origen": "originales:dpa2023/provincias_dpa2023.gpkg",
+      "capa": "ORGANIZACION_TERRITORIAL_PROVINCIAL",
+      "filtro": {
+        "DPA_DESPRO": [
+          "CHIMBORAZO"
+        ]
+      },
+      "tolerancia_m": 40,
+      "campos": {
+        "nombre": "=Chimborazo",
+        "tipo": "=provincia",
+        "codigo": "DPA_PROVIN"
+      },
+      "punto_etiqueta": true,
+      "fuente": "INEC, División Político-Administrativa 2023: capa ORGANIZACION_TERRITORIAL_PROVINCIAL de la geodatabase PUGS_2023.gdb, exportada a GeoPackage",
+      "salida": "data/web/provincia_chimborazo.geojson",
+      "fecha": "2024-10-11"
+    },
+    {
+      "id": "parroquia_colta",
+      "titulo": "Parroquia Villa La Unión (Cajabamba), cantón Colta",
+      "origen": "originales:ec-atlas/package/ecuador-transverse_mercator-50k.json",
+      "capa": "level4",
+      "epsg_origen": 4326,
+      "filtro": {
+        "id": [
+          "060350"
+        ]
+      },
+      "tolerancia_m": 0,
+      "campos": {
+        "id": "id",
+        "nombre": "=Villa La Unión (Cajabamba)",
+        "nivel": "=parroquia",
+        "canton": "=Colta",
+        "provincia": "=Chimborazo"
+      },
+      "punto_etiqueta": true,
+      "fuente": "INEC, límites cartográficos 2015, en la versión generalizada del paquete ec-atlas 0.0.7 (licencia MIT). Límite aproximado: 72 vértices. Conviene sustituirlo por la capa parroquial de la DPA 2023",
+      "salida": "data/web/parroquia_colta.geojson",
+      "fecha": "2023-11-01"
     }
   ],
   "js": [
@@ -144,7 +205,17 @@
       "constante": "PARROQUIAS",
       "de": [
         "parroquias_urbanas",
-        "parroquias_rurales"
+        "parroquias_rurales",
+        "parroquia_colta"
+      ],
+      "forma": "coleccion"
+    },
+    {
+      "ruta": "3d/data/contexto.js",
+      "constante": "CONTEXTO",
+      "de": [
+        "ecuador_contorno",
+        "provincia_chimborazo"
       ],
       "forma": "coleccion"
     }
